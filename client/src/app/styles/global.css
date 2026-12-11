@@ -1,3 +1,4 @@
+@import './fonts.css';
 @import './tokens.css';
 
 *,
@@ -23,7 +24,7 @@ p {
 h1,
 h2 {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.12;
   overflow-wrap: break-word;
 }
@@ -95,6 +96,8 @@ html:has(dialog[open]) {
   border-radius: var(--radius-control);
   background: var(--color-brand);
   color: var(--color-inverse);
+  font-size: 0.875rem;
+  font-weight: 500;
   text-align: center;
   text-decoration: none;
 }

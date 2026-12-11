@@ -1,16 +1,17 @@
 import { useId, useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router';
 import { routes } from '../../shared/config/routes';
-import { Icon } from '../../shared/ui/Icon';
+import searchIcon from '../../assets/figma/search.svg';
+import heartIcon from '../../assets/figma/heart.svg';
+import phoneIcon from '../../assets/figma/phone.svg';
+import { useCatalog } from '../../features/catalog/catalogContext';
 import styles from './Header.module.css';
 
 export function Header() {
   const menuId = useId();
-  const dialogTitleId = useId();
-  const dialogDescriptionId = useId();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
-  const contactDialog = useRef<HTMLDialogElement>(null);
+  const { openContact } = useCatalog();
   const closeMenu = () => setMenuOpen(false);
 
   return (
@@ -18,7 +19,10 @@ export function Header() {
       <div className={styles.banner}>
         <div className={`container ${styles.bannerInner}`}>
           <span>Цветы для больших чувств и маленьких поводов</span>
-          <Link to={routes.deliveryPayment}>Доставка и оплата</Link>
+          <span>
+            <Link to={routes.deliveryPayment}>Доставка и оплата</Link> · Забота
+            в каждом букете
+          </span>
         </div>
       </div>
       <div
@@ -62,7 +66,7 @@ export function Header() {
             aria-label="Поиск"
             onClick={closeMenu}
           >
-            <Icon name="search" />
+            <img src={searchIcon} alt="" />
             <span className={styles.mobileLabel}>Поиск</span>
           </NavLink>
           <NavLink
@@ -71,45 +75,19 @@ export function Header() {
             aria-label="Избранное"
             onClick={closeMenu}
           >
-            <Icon name="heart" />
+            <img src={heartIcon} alt="" />
             <span className={styles.mobileLabel}>Избранное</span>
           </NavLink>
           <button
             className={`button ${styles.callButton}`}
             type="button"
-            onClick={() => contactDialog.current?.showModal()}
+            onClick={openContact}
           >
-            <Icon name="phone" />
+            <img src={phoneIcon} alt="" />
             Позвонить в магазин
           </button>
         </div>
       </div>
-      <dialog
-        className={styles.dialog}
-        ref={contactDialog}
-        aria-labelledby={dialogTitleId}
-        aria-describedby={dialogDescriptionId}
-      >
-        <h2 id={dialogTitleId}>Скоро будем на связи.</h2>
-        <p id={dialogDescriptionId}>
-          Телефон, адрес и часы работы магазина уточняются.
-        </p>
-        <form method="dialog" className={styles.dialogActions}>
-          <button className="button" type="submit" autoFocus>
-            Понятно
-          </button>
-          <Link
-            className="button button--outline"
-            to={routes.about}
-            onClick={() => {
-              contactDialog.current?.close();
-              closeMenu();
-            }}
-          >
-            О магазине
-          </Link>
-        </form>
-      </dialog>
     </header>
   );
 }

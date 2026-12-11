@@ -6,9 +6,9 @@
 
 .inner {
   display: grid;
-  grid-template-columns: 1.3fr 1fr 0.75fr;
-  gap: var(--space-7) var(--space-5);
-  padding-block: var(--space-7) var(--space-6);
+  grid-template-columns: 575fr 449fr 304fr;
+  gap: 4.5rem 0;
+  padding-block: 3.25rem 2.25rem;
 }
 
 .brand {

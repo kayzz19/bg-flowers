@@ -1,0 +1,175 @@
+.searchBox {
+  min-width: 0;
+}
+
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(8rem, 17%, 13.75rem);
+  align-items: start;
+  gap: var(--space-4);
+}
+
+.field {
+  position: relative;
+  min-width: 0;
+}
+
+.form input {
+  width: 100%;
+  min-width: 0;
+  min-height: 3.75rem;
+  padding: 0.75rem clamp(0.75rem, 2vw, 1.65rem);
+  padding-right: 3rem;
+  border: 1px solid var(--color-brand);
+  border-radius: var(--radius-control);
+  background: var(--color-background);
+  color: var(--color-brand);
+  font: inherit;
+}
+
+.form input::placeholder {
+  color: var(--color-muted);
+}
+
+.form > button,
+.row,
+.recentQuery {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.clearInput {
+  position: absolute;
+  top: 50%;
+  right: 0.3rem;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  translate: 0 -50%;
+}
+
+.clearInput:hover {
+  background: var(--color-neutral);
+}
+
+.hint {
+  margin-top: var(--space-3);
+  color: var(--color-muted);
+  font-size: 0.75rem;
+}
+
+.announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.panels {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-5);
+  margin-top: var(--space-5);
+}
+
+.panel {
+  display: grid;
+  gap: var(--space-3);
+  padding: clamp(1rem, 2vw, 1.75rem);
+  background: var(--color-neutral);
+}
+
+.panel:only-child {
+  grid-column: 1 / -1;
+}
+
+.label {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.rows {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.row,
+.historyRow {
+  min-width: 0;
+  min-height: 3rem;
+  border: 1px solid var(--color-brand);
+  border-radius: var(--radius-control);
+}
+
+.row,
+.recentQuery,
+.remove,
+.textButton {
+  background: transparent;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.row {
+  display: block;
+  padding: 0.7rem 0.85rem;
+  cursor: pointer;
+}
+
+.row:hover,
+.row[aria-selected='true'],
+.historyRow button:hover {
+  background: var(--color-sage);
+}
+
+.historyRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.75rem;
+}
+
+.historyRow button,
+.textButton {
+  border: 0;
+}
+
+.recentQuery {
+  padding: 0.65rem 0.85rem;
+}
+
+.remove {
+  padding: 0;
+  font-size: 1.125rem;
+}
+
+.textButton {
+  justify-self: start;
+  min-height: 2rem;
+  padding: 0;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.clear {
+  color: var(--color-accent-dark);
+}
+
+@media (max-width: 45rem) {
+  .form,
+  .panels {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .form input {
+    min-height: 3.125rem;
+  }
+}

@@ -1,0 +1,869 @@
+.page h2 {
+  font-size: clamp(2.35rem, 4vw, 3.625rem);
+  line-height: 1;
+}
+
+.page h3,
+.catsDialog h3 {
+  margin: 0;
+  font: 500 1.75rem/1.05 var(--font-display);
+}
+
+.page figure,
+.catsDialog figure {
+  margin: 0;
+  min-width: 0;
+}
+
+.eyebrow {
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+}
+
+.note {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+}
+
+.mobileOnly {
+  display: none;
+}
+
+.hero {
+  display: grid;
+  grid-template-areas: 'eyebrow photo' 'title photo' 'intro photo' 'action photo';
+  grid-template-columns: minmax(0, 712fr) minmax(0, 592fr);
+  grid-template-rows: auto auto auto 1fr;
+  align-items: start;
+  gap: 0 var(--space-5);
+  padding-block: 2.25rem 0.9rem;
+}
+
+.hero > .eyebrow {
+  grid-area: eyebrow;
+  margin-top: 0.65rem;
+}
+
+.hero h1 {
+  grid-area: title;
+  margin-block: 2.5rem 2.9rem;
+  font-size: clamp(3.35rem, 6.32vw, 5.6875rem);
+  line-height: 0.96;
+}
+
+.heroIntro {
+  grid-area: intro;
+  max-width: 34rem;
+  font-size: 1.125rem;
+  line-height: 1.45;
+}
+
+.heroPhoto {
+  grid-area: photo;
+}
+
+.heroPhoto div {
+  position: relative;
+}
+
+.heroPhoto img {
+  width: 100%;
+  aspect-ratio: 592 / 508;
+  object-fit: cover;
+}
+
+.heroPhoto div p {
+  position: absolute;
+  bottom: var(--space-5);
+  left: var(--space-5);
+  width: min(21.25rem, calc(100% - 3rem));
+  padding: 0.85rem 1rem;
+  background: var(--color-background);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.heroPhoto figcaption {
+  margin-top: 0.55rem;
+  font-size: 0.625rem;
+}
+
+.hero a {
+  grid-area: action;
+  justify-self: start;
+  min-width: 13.25rem;
+  min-height: 3.125rem;
+  margin-top: 3rem;
+}
+
+.history {
+  background: var(--color-sage);
+}
+
+.historyGrid {
+  display: grid;
+  min-height: 21.5rem;
+  grid-template-columns: minmax(0, 660fr) minmax(0, 644fr);
+  gap: var(--space-5);
+  padding-block: var(--space-7) 2.7rem;
+}
+
+.historyGrid h2,
+.catsGrid h2 {
+  margin-top: var(--space-5);
+  font-size: clamp(2.45rem, 4.3vw, 3.875rem);
+}
+
+.story {
+  display: grid;
+  align-content: start;
+  gap: 1.65rem;
+  padding-top: 0.35rem;
+}
+
+.story p:first-child {
+  font-size: 1.1875rem;
+}
+
+.story p:nth-child(2) {
+  color: var(--color-muted);
+}
+
+.story p:last-child {
+  font: 500 1.8125rem/1 var(--font-display);
+}
+
+.care {
+  padding-block: var(--space-8);
+}
+
+.care h2 {
+  margin-bottom: var(--space-5);
+  font-size: clamp(2.25rem, 3.06vw, 2.75rem);
+}
+
+.principles,
+.interior,
+.deliveryGrid {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.principles {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: var(--space-5);
+}
+
+.principles article,
+.deliveryGrid article {
+  padding: var(--space-5);
+  background: var(--color-neutral);
+}
+
+.principles p {
+  margin-top: var(--space-3);
+  font-size: 0.9375rem;
+}
+
+.interior,
+.deliveryGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.interior img {
+  width: 100%;
+  aspect-ratio: 652 / 300;
+  border-radius: var(--radius-control);
+  object-fit: cover;
+}
+
+.interior h3 {
+  font-size: 2.25rem;
+}
+
+.interior p {
+  margin-top: 1.25rem;
+}
+
+.contacts {
+  padding-block: 2.65rem 1.5rem;
+}
+
+.contacts h2,
+.delivery h2 {
+  margin-bottom: var(--space-6);
+}
+
+.contactGrid {
+  display: grid;
+  grid-template-areas: 'card map' 'note note';
+  grid-template-columns: minmax(0, 512fr) minmax(0, 792fr);
+  gap: 1.35rem var(--space-5);
+}
+
+.contactCard {
+  grid-area: card;
+  min-height: 22.5rem;
+  padding: 1.65rem 1.75rem 2rem;
+  background: var(--color-brand);
+  color: var(--color-inverse);
+}
+
+.contactCard .eyebrow,
+.contactCard dt {
+  color: var(--color-rose);
+}
+
+.contactCard h3 {
+  margin-top: 1.75rem;
+  font-size: 1.8125rem;
+}
+
+.contactIntro {
+  margin-top: 1rem;
+  font-size: 0.8125rem;
+}
+
+.contactCard dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-block: 2.15rem 2.6rem;
+}
+
+.contactCard dt {
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+}
+
+.contactCard dd {
+  margin: var(--space-2) 0 0;
+  font-size: 1.0625rem;
+}
+
+.contactCard .call {
+  width: 100%;
+  background: var(--color-rose);
+  color: var(--color-brand);
+}
+
+.call:hover {
+  text-decoration: underline;
+}
+
+.call:focus-visible {
+  outline-color: var(--color-inverse);
+}
+
+.contactNote {
+  grid-area: note;
+}
+
+.mapFigure {
+  grid-area: map;
+}
+
+.map {
+  position: relative;
+  min-height: 22.5rem;
+  height: 100%;
+  overflow: hidden;
+  background: #e9ecdd;
+}
+
+.mapShapes {
+  position: absolute;
+  inset: 0;
+}
+
+.mapShapes i {
+  position: absolute;
+  display: block;
+  background: var(--color-background);
+  translate: -50% -50%;
+}
+
+.mapShapes i:nth-child(1) {
+  left: 88.75%;
+  top: 31.6%;
+  width: 43.56%;
+  height: 129.16%;
+  rotate: -19deg;
+  background: #d6dfcb;
+}
+
+.mapShapes i:nth-child(2) {
+  left: 52.3%;
+  top: 50.3%;
+  width: 12.88%;
+  height: 155.55%;
+  rotate: 28deg;
+  background: #d2e2df;
+}
+
+.mapShapes i:nth-child(3),
+.mapShapes i:nth-child(4) {
+  width: 126%;
+}
+
+.mapShapes i:nth-child(3) {
+  left: 54%;
+  top: 5%;
+  height: 6.66%;
+  rotate: -8deg;
+}
+
+.mapShapes i:nth-child(4) {
+  left: 54.6%;
+  top: 94%;
+  height: 4.45%;
+  rotate: 9deg;
+}
+
+.mapShapes i:nth-child(n + 5) {
+  height: 166%;
+}
+
+.mapShapes i:nth-child(5) {
+  left: 36.4%;
+  top: 58%;
+  width: 2.53%;
+  rotate: -14deg;
+}
+
+.mapShapes i:nth-child(6) {
+  left: 48.5%;
+  top: 59%;
+  width: 1.77%;
+  rotate: 15deg;
+}
+
+.mapShapes i:nth-child(7) {
+  left: 88.2%;
+  top: 60%;
+  width: 1.77%;
+  rotate: -6deg;
+}
+
+.mapLabel {
+  position: absolute;
+  top: 1.1rem;
+  left: 1.1rem;
+  min-width: min(75%, 13.625rem);
+  padding: 0.4rem 0.75rem;
+  background: var(--color-background);
+  color: var(--color-muted);
+  font-size: 0.625rem;
+  text-transform: uppercase;
+}
+
+.mapSpot {
+  position: absolute;
+  top: 31.4%;
+  left: 47.8%;
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  width: min(75%, 18.75rem);
+  translate: -50% 0;
+}
+
+.mapSpot div {
+  width: 100%;
+  padding: 0.65rem 1.125rem;
+  background: var(--color-background);
+  font-size: 0.9375rem;
+}
+
+.mapCaption {
+  display: none;
+}
+
+.delivery {
+  padding-block: 2.125rem 1.4rem;
+  font-size: 0.875rem;
+}
+
+.deliveryGrid {
+  margin-bottom: 2.25rem;
+}
+
+.deliveryGrid article {
+  display: flex;
+  gap: clamp(1rem, 3.75vw, 3.4rem);
+  min-height: 14.375rem;
+  padding-top: 1.2rem;
+}
+
+.deliveryGrid article > span {
+  color: var(--color-accent-dark);
+  font-size: 0.8125rem;
+}
+
+.deliveryGrid ol {
+  margin: 1.15rem 0 0;
+  padding-left: 1.2em;
+}
+
+.deliveryGrid ol,
+.deliveryGrid article p {
+  color: var(--color-muted);
+  line-height: 1.7;
+}
+
+.usefulLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 1.5rem;
+  margin-top: var(--space-4);
+}
+
+.usefulLinks a:hover {
+  color: var(--color-accent-dark);
+}
+
+.cats {
+  background: #f7e5e8;
+}
+
+.catsGrid {
+  display: grid;
+  grid-template-areas: 'eyebrow photos' 'title photos' 'intro photos' 'action photos';
+  grid-template-columns: minmax(0, 748fr) minmax(0, 556fr);
+  align-items: start;
+  gap: 0 var(--space-5);
+  padding-block: 2.625rem 2.1rem;
+}
+
+.catsGrid > .eyebrow {
+  grid-area: eyebrow;
+}
+
+.catsGrid h2 {
+  grid-area: title;
+}
+
+.catsGrid figure {
+  grid-area: photos;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--space-5);
+  padding-top: 0.375rem;
+}
+
+.catsGrid figure img {
+  width: 100%;
+  aspect-ratio: 264 / 284;
+  border-radius: var(--radius-pill);
+  object-fit: cover;
+}
+
+.catsGrid figure img:nth-child(2) {
+  margin-top: clamp(0.75rem, 3.05vw, 2.75rem);
+  aspect-ratio: 268 / 254;
+  border-radius: 0.5rem;
+}
+
+.catsGrid figure figcaption {
+  grid-column: 1 / -1;
+  padding: 0.45rem 0.8rem 0;
+}
+
+.catsIntro {
+  grid-area: intro;
+  max-width: 28rem;
+  margin-top: 1.45rem;
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+}
+
+.catsGrid button {
+  grid-area: action;
+  justify-self: start;
+  min-width: min(100%, 19.375rem);
+  margin-top: 2.3rem;
+}
+
+.catsDialog {
+  width: min(calc(100% - 2rem), 60rem);
+  max-height: calc(100dvh - 2rem);
+  padding: 2.25rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--color-background);
+  color: var(--color-brand);
+  box-shadow: var(--shadow-dialog);
+}
+
+.catsDialog::backdrop {
+  background: rgb(29 62 46 / 48%);
+}
+
+.closeDialog {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  height: 0;
+  justify-content: flex-end;
+}
+
+.closeDialog button {
+  display: grid;
+  flex: 0 0 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: var(--color-neutral);
+}
+
+.closeDialog button:hover {
+  border-color: var(--color-brand);
+}
+
+.catsDialog > .eyebrow {
+  max-width: calc(100% - 3rem);
+}
+
+.catsDialog h2 {
+  margin-block: 1.75rem 2.3rem;
+  font-size: clamp(2.375rem, 5vw, 3.625rem);
+  line-height: 1;
+}
+
+.dialogGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 266fr) minmax(0, 266fr) minmax(0, 324fr);
+  gap: var(--space-4);
+}
+
+.dialogPhoto {
+  width: 100%;
+  aspect-ratio: 266 / 278;
+  object-fit: cover;
+}
+
+.dialogGrid figure h3 {
+  margin-block: 0.8rem;
+  font-size: 1.125rem;
+}
+
+.dialogGrid p {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.adoption {
+  padding-left: var(--space-5);
+}
+
+.adoption h3 {
+  margin-bottom: 1.5rem;
+  font-size: 1.95rem;
+}
+
+.catsContact {
+  width: min(100%, 33rem);
+  margin-block: 1.25rem 1.5rem;
+}
+
+.adoptionSteps {
+  margin-top: 3rem;
+  font-size: 0.875rem;
+}
+
+@media (min-width: 45.01rem) and (max-width: 62rem) {
+  .hero h1 {
+    margin-block: 1.5rem 1.85rem;
+  }
+
+  .hero a {
+    margin-top: 1.5rem;
+  }
+}
+
+@media (max-width: 45rem) {
+  .mobileOnly {
+    display: inline;
+  }
+
+  .desktopOnly {
+    display: none;
+  }
+
+  .page h2 {
+    font-size: clamp(2rem, 9.5vw, 2.375rem);
+  }
+
+  .hero,
+  .catsGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    padding-block: var(--space-5);
+  }
+
+  .hero {
+    grid-template-areas: 'eyebrow' 'title' 'intro' 'photo' 'action';
+    grid-template-rows: auto;
+  }
+
+  .hero > .eyebrow {
+    margin: 0;
+  }
+
+  .hero h1 {
+    margin: 0;
+    font-size: clamp(2.45rem, 12.3vw, 3.6rem);
+    line-height: 1.03;
+  }
+
+  .heroIntro {
+    font-size: 0.9375rem;
+  }
+
+  .heroPhoto img {
+    aspect-ratio: 342 / 322;
+    border-radius: var(--radius-control);
+  }
+
+  .heroPhoto div p {
+    display: none;
+  }
+
+  .heroPhoto figcaption {
+    margin-top: 1rem;
+    font-size: 0.75rem;
+  }
+
+  .hero a,
+  .catsGrid button {
+    justify-content: flex-start;
+    width: 100%;
+    margin: 0;
+  }
+
+  .history {
+    background: var(--color-neutral);
+  }
+
+  .historyGrid,
+  .principles,
+  .interior,
+  .deliveryGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  .historyGrid,
+  .care,
+  .contacts,
+  .delivery {
+    padding-block: var(--space-5);
+  }
+
+  .historyGrid h2 {
+    margin-top: 1.15rem;
+  }
+
+  .story {
+    gap: 1rem;
+    padding: 0;
+  }
+
+  .story p:first-child,
+  .story p:nth-child(2) {
+    color: var(--color-brand);
+    font-size: 0.9375rem;
+  }
+
+  .story p:last-child {
+    font-size: 1.65rem;
+  }
+
+  .care h2,
+  .contacts h2,
+  .delivery h2 {
+    margin-bottom: 1.25rem;
+  }
+
+  .principles article {
+    padding: 0;
+    background: transparent;
+  }
+
+  .principles p {
+    margin-top: var(--space-3);
+  }
+
+  .interior img {
+    aspect-ratio: 342 / 220;
+  }
+
+  .interior > div {
+    display: none;
+  }
+
+  .contactGrid {
+    grid-template-areas: 'card' 'note' 'map';
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.15rem;
+  }
+
+  .contactCard {
+    min-height: 0;
+    padding: var(--space-5);
+  }
+
+  .contactCard > .eyebrow,
+  .contactIntro {
+    display: none;
+  }
+
+  .contactCard h3 {
+    margin: 0;
+  }
+
+  .contactCard dl {
+    display: block;
+    margin-block: 1.1rem 1rem;
+  }
+
+  .contactCard dt,
+  .contactCard dd {
+    display: inline;
+    margin: 0;
+    color: var(--color-inverse);
+    font-size: 0.875rem;
+    text-transform: none;
+  }
+
+  .contactCard dt::after {
+    content: ' — ';
+  }
+
+  .contactCard .call {
+    justify-content: flex-start;
+    background: var(--color-neutral);
+  }
+
+  .map {
+    min-height: 0;
+    height: auto;
+    aspect-ratio: 342 / 224;
+  }
+
+  .mapLabel {
+    top: 0.65rem;
+    left: 0.65rem;
+    min-width: 0;
+    min-height: 1.55rem;
+  }
+
+  .mapSpot {
+    top: 30%;
+    gap: 0;
+    width: min(75%, 15rem);
+  }
+
+  .mapSpot div {
+    padding: 0.6rem 0.8rem;
+  }
+
+  .mapCaption {
+    display: block;
+    margin-top: var(--space-4);
+    color: var(--color-muted);
+    font-size: 0.75rem;
+  }
+
+  .deliveryGrid {
+    margin-bottom: 1.25rem;
+  }
+
+  .deliveryGrid article {
+    min-height: 0;
+    padding: 1.25rem;
+  }
+
+  .deliveryGrid ol {
+    margin-top: 0.65rem;
+  }
+
+  .deliveryGrid ol,
+  .deliveryGrid article p {
+    color: var(--color-brand);
+    line-height: 1.5;
+  }
+
+  .cats {
+    background: var(--color-rose);
+  }
+
+  .catsGrid {
+    grid-template-areas: 'eyebrow' 'title' 'photos' 'intro' 'action';
+  }
+
+  .catsGrid h2,
+  .catsIntro {
+    margin: 0;
+  }
+
+  .catsGrid figure {
+    display: block;
+    padding: 0;
+  }
+
+  .catsGrid figure img {
+    aspect-ratio: 342 / 240;
+    border-radius: var(--radius-control);
+  }
+
+  .catsGrid figure img:nth-child(2),
+  .catsGrid figcaption {
+    display: none;
+  }
+
+  .catsDialog {
+    padding: 1.25rem;
+  }
+
+  .catsDialog h2 {
+    margin-block: 1.2rem 1.35rem;
+  }
+
+  .dialogGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .adoption {
+    grid-column: 1 / -1;
+    padding: 0;
+  }
+
+  .adoption h3 {
+    margin-bottom: var(--space-3);
+  }
+
+  .adoptionSteps {
+    margin-top: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 45.01rem) {
+  .hero h1 {
+    animation: entrance 650ms ease-out;
+  }
+}
+
+@keyframes entrance {
+  from {
+    opacity: 0.9;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

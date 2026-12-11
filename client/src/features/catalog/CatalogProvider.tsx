@@ -1,0 +1,192 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { Link } from 'react-router';
+import type { CatalogApi } from '../../entities/catalog/api';
+import type { Product } from '../../entities/catalog/model';
+import { routes } from '../../shared/config/routes';
+import { CatalogContext, type CatalogState } from './catalogContext';
+import { Dialog } from './Dialog';
+import { ProductDetails } from './ProductDetails';
+import styles from './Catalog.module.css';
+
+const storageKey = 'bogorodskie-flowers:favorites';
+
+function loadFavorites(): string[] {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
+    return Array.isArray(saved)
+      ? [...new Set(saved.filter((id): id is string => typeof id === 'string'))]
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+type Overlay =
+  | { kind: 'product' | 'remove'; product: Product }
+  | { kind: 'contact' | 'clear' };
+
+export function CatalogProvider({
+  api,
+  isDemo,
+  children,
+}: {
+  api: CatalogApi;
+  isDemo: boolean;
+  children: ReactNode;
+}) {
+  const [state, setState] = useState<CatalogState>({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
+  const [favoriteIds, setFavoriteIds] = useState(loadFavorites);
+  const [overlay, setOverlay] = useState<Overlay | null>(null);
+  const [notice, setNotice] = useState<{ message: string; link?: boolean }>();
+
+  useEffect(() => {
+    const request = new AbortController();
+    const { signal } = request;
+
+    Promise.all([api.listProducts({}, signal), api.listCategories(signal)])
+      .then(([products, categories]) => {
+        if (!signal.aborted) {
+          setState({
+            status: 'ready',
+            products: products.filter(({ status }) => status !== 'hidden'),
+            categories,
+          });
+        }
+      })
+      .catch(() => {
+        if (!signal.aborted) setState({ status: 'error' });
+      });
+
+    return () => request.abort();
+  }, [api, attempt]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(favoriteIds));
+    } catch {
+      // The list remains usable for the current visit if storage is unavailable.
+    }
+  }, [favoriteIds]);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timeout = window.setTimeout(() => setNotice(undefined), 5500);
+    return () => window.clearTimeout(timeout);
+  }, [notice]);
+
+  function toggleFavorite(product: Product) {
+    if (favoriteIds.includes(product.id)) {
+      setOverlay({ kind: 'remove', product });
+      return;
+    }
+    setFavoriteIds((ids) =>
+      ids.includes(product.id) ? ids : [...ids, product.id],
+    );
+    setNotice({ message: 'Сохранено в избранное', link: true });
+  }
+
+  const closeOverlay = () => setOverlay(null);
+
+  return (
+    <CatalogContext.Provider
+      value={{
+        state,
+        isDemo,
+        favoriteIds,
+        toggleFavorite,
+        retry: () => {
+          setState({ status: 'loading' });
+          setAttempt((value) => value + 1);
+        },
+        openProduct: (product) => setOverlay({ kind: 'product', product }),
+        openContact: () => setOverlay({ kind: 'contact' }),
+        clearFavorites: () => setOverlay({ kind: 'clear' }),
+      }}
+    >
+      {children}
+      {overlay?.kind === 'product' && (
+        <ProductDetails
+          product={overlay.product}
+          isDemo={isDemo}
+          onClose={closeOverlay}
+          onContact={() => setOverlay({ kind: 'contact' })}
+        />
+      )}
+      {overlay?.kind === 'contact' && (
+        <Dialog title="Скоро будем на связи." onClose={closeOverlay}>
+          <p>Проверенный телефон, адрес и часы работы ещё уточняются.</p>
+          <form method="dialog" className={styles.dialogActions}>
+            <button type="submit" className="button" autoFocus>
+              Понятно
+            </button>
+            <Link
+              to={routes.about}
+              className="button button--outline"
+              onClick={closeOverlay}
+            >
+              О магазине
+            </Link>
+          </form>
+        </Dialog>
+      )}
+      {(overlay?.kind === 'remove' || overlay?.kind === 'clear') && (
+        <Dialog
+          title={
+            overlay.kind === 'remove'
+              ? 'Убрать из избранного?'
+              : 'Очистить избранное?'
+          }
+          onClose={closeOverlay}
+        >
+          <p>
+            {overlay.kind === 'remove'
+              ? `«${overlay.product.name}» исчезнет из списка. При необходимости его можно будет сохранить снова.`
+              : 'Все сохранённые цветы и букеты исчезнут из списка.'}
+          </p>
+          <form method="dialog" className={styles.dialogActions}>
+            <button
+              type="submit"
+              className="button"
+              onClick={() => {
+                if (overlay.kind === 'remove') {
+                  setFavoriteIds((ids) =>
+                    ids.filter((id) => id !== overlay.product.id),
+                  );
+                  setNotice({ message: 'Товар убран из избранного' });
+                } else {
+                  setFavoriteIds([]);
+                  setNotice({ message: 'Избранное очищено' });
+                }
+              }}
+            >
+              {overlay.kind === 'remove' ? 'Убрать товар' : 'Очистить список'}
+            </button>
+            <button type="submit" className="button button--outline" autoFocus>
+              Оставить в избранном
+            </button>
+          </form>
+        </Dialog>
+      )}
+      <div role="status" className={notice ? styles.notice : undefined}>
+        {notice && (
+          <>
+            <span>{notice.message}</span>
+            {notice.link && (
+              <Link to={routes.favorites} onClick={() => setNotice(undefined)}>
+                В избранное ↗
+              </Link>
+            )}
+            <button
+              type="button"
+              aria-label="Закрыть уведомление"
+              onClick={() => setNotice(undefined)}
+            >
+              ×
+            </button>
+          </>
+        )}
+      </div>
+    </CatalogContext.Provider>
+  );
+}

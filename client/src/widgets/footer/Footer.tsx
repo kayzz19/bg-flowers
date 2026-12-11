@@ -30,7 +30,11 @@ export function Footer() {
         </nav>
         <div className={styles.contacts}>
           <p className={styles.label}>Давайте на связи</p>
-          <Link to={routes.contact}>Телефон, адрес и часы уточняются</Link>
+          <Link to={routes.contact}>
+            Телефон · уточняется
+            <br />
+            Адрес и часы · уточняются
+          </Link>
         </div>
         <p className={styles.legal}>
           Реквизиты и политика конфиденциальности готовятся
