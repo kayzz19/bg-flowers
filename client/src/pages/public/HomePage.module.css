@@ -285,17 +285,3 @@
     margin-top: 1.25rem;
   }
 }
-
-.assortmentSearch {
-  padding-block: clamp(1.75rem, 4vw, 3.5rem) 0;
-}
-
-.assortmentSearch h2 {
-  margin-bottom: var(--space-3);
-  font-size: clamp(2.375rem, 4.4vw, 4.5rem);
-  line-height: 1;
-}
-
-.assortmentSearch > p {
-  margin-bottom: var(--space-5);
-}

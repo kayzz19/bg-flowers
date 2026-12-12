@@ -3,16 +3,19 @@ import { Link } from 'react-router';
 import type { CatalogApi } from '../../entities/catalog/api';
 import type { Product } from '../../entities/catalog/model';
 import { routes } from '../../shared/config/routes';
+import { StoreContacts } from '../../shared/ui/StoreContacts';
 import { CatalogContext, type CatalogState } from './catalogContext';
 import { Dialog } from './Dialog';
 import { ProductDetails } from './ProductDetails';
 import styles from './Catalog.module.css';
 
 const storageKey = 'bogorodskie-flowers:favorites';
+const recentBouquetsKey = 'bogorodskie-flowers:recent-bouquets';
+const recentBouquetsLimit = 6;
 
-function loadFavorites(): string[] {
+function loadProductIds(key: string): string[] {
   try {
-    const saved: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
+    const saved: unknown = JSON.parse(localStorage.getItem(key) ?? '[]');
     return Array.isArray(saved)
       ? [...new Set(saved.filter((id): id is string => typeof id === 'string'))]
       : [];
@@ -36,7 +39,12 @@ export function CatalogProvider({
 }) {
   const [state, setState] = useState<CatalogState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
-  const [favoriteIds, setFavoriteIds] = useState(loadFavorites);
+  const [favoriteIds, setFavoriteIds] = useState(() =>
+    loadProductIds(storageKey),
+  );
+  const [recentBouquetIds, setRecentBouquetIds] = useState(() =>
+    loadProductIds(recentBouquetsKey).slice(0, recentBouquetsLimit),
+  );
   const [overlay, setOverlay] = useState<Overlay | null>(null);
   const [notice, setNotice] = useState<{ message: string; link?: boolean }>();
 
@@ -70,6 +78,14 @@ export function CatalogProvider({
   }, [favoriteIds]);
 
   useEffect(() => {
+    try {
+      localStorage.setItem(recentBouquetsKey, JSON.stringify(recentBouquetIds));
+    } catch {
+      // The browsing history is available for the current visit.
+    }
+  }, [recentBouquetIds]);
+
+  useEffect(() => {
     if (!notice) return;
     const timeout = window.setTimeout(() => setNotice(undefined), 5500);
     return () => window.clearTimeout(timeout);
@@ -94,12 +110,23 @@ export function CatalogProvider({
         state,
         isDemo,
         favoriteIds,
+        recentBouquetIds,
         toggleFavorite,
         retry: () => {
           setState({ status: 'loading' });
           setAttempt((value) => value + 1);
         },
-        openProduct: (product) => setOverlay({ kind: 'product', product }),
+        openProduct: (product) => {
+          if (product.kind === 'bouquet') {
+            setRecentBouquetIds((ids) =>
+              [product.id, ...ids.filter((id) => id !== product.id)].slice(
+                0,
+                recentBouquetsLimit,
+              ),
+            );
+          }
+          setOverlay({ kind: 'product', product });
+        },
         openContact: () => setOverlay({ kind: 'contact' }),
         clearFavorites: () => setOverlay({ kind: 'clear' }),
       }}

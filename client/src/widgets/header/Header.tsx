@@ -1,14 +1,15 @@
 import { useId, useRef, useState } from 'react';
-import { Link, NavLink } from 'react-router';
+import { Link, NavLink, useLocation } from 'react-router';
 import { routes } from '../../shared/config/routes';
-import searchIcon from '../../assets/figma/search.svg';
 import heartIcon from '../../assets/figma/heart.svg';
 import phoneIcon from '../../assets/figma/phone.svg';
 import { useCatalog } from '../../features/catalog/catalogContext';
 import styles from './Header.module.css';
+import { HeaderSearch } from './HeaderSearch';
 
 export function Header() {
   const menuId = useId();
+  const { key: locationKey } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const { openContact } = useCatalog();
@@ -37,16 +38,6 @@ export function Header() {
         <Link className={styles.brand} to={routes.catalog} onClick={closeMenu}>
           Богородские <span>цветы</span>
         </Link>
-        <button
-          className={`button button--outline ${styles.menuButton}`}
-          type="button"
-          ref={menuButton}
-          aria-expanded={menuOpen}
-          aria-controls={menuId}
-          onClick={() => setMenuOpen(!menuOpen)}
-        >
-          Меню
-        </button>
         <nav className={styles.primary} aria-label="Основная навигация">
           <NavLink to={routes.catalog} end onClick={closeMenu}>
             <span className={styles.desktopLabel}>Каталог</span>
@@ -59,33 +50,37 @@ export function Header() {
             О магазине
           </NavLink>
         </nav>
-        <div id={menuId} className={styles.actions} data-open={menuOpen}>
-          <NavLink
-            to={routes.search}
-            className={styles.actionLink}
-            aria-label="Поиск"
-            onClick={closeMenu}
-          >
-            <img src={searchIcon} alt="" />
-            <span className={styles.mobileLabel}>Поиск</span>
-          </NavLink>
-          <NavLink
-            to={routes.favorites}
-            className={styles.actionLink}
-            aria-label="Избранное"
-            onClick={closeMenu}
-          >
-            <img src={heartIcon} alt="" />
-            <span className={styles.mobileLabel}>Избранное</span>
-          </NavLink>
+        <div className={styles.tools}>
+          <HeaderSearch key={locationKey} onOpen={closeMenu} />
           <button
-            className={`button ${styles.callButton}`}
+            className={`button button--outline ${styles.menuButton}`}
             type="button"
-            onClick={openContact}
+            ref={menuButton}
+            aria-expanded={menuOpen}
+            aria-controls={menuId}
+            onClick={() => setMenuOpen(!menuOpen)}
           >
-            <img src={phoneIcon} alt="" />
-            Позвонить в магазин
+            Меню
           </button>
+          <div id={menuId} className={styles.actions} data-open={menuOpen}>
+            <NavLink
+              to={routes.favorites}
+              className={styles.actionLink}
+              aria-label="Избранное"
+              onClick={closeMenu}
+            >
+              <img src={heartIcon} alt="" />
+              <span className={styles.mobileLabel}>Избранное</span>
+            </NavLink>
+            <button
+              className={`button ${styles.callButton}`}
+              type="button"
+              onClick={openContact}
+            >
+              <img src={phoneIcon} alt="" />
+              Позвонить в магазин
+            </button>
+          </div>
         </div>
       </div>
     </header>

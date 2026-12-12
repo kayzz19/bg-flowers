@@ -3,7 +3,6 @@ import heroImage from '../../assets/figma/hero.jpg';
 import { priceFormat } from '../../entities/catalog/filterProducts';
 import { useCatalog } from '../../features/catalog/catalogContext';
 import { FlowerCatalog } from '../../features/catalog/FlowerCatalog';
-import { SearchBox } from '../../features/search/SearchBox';
 import { routes } from '../../shared/config/routes';
 import styles from './HomePage.module.css';
 
@@ -123,17 +122,6 @@ export function HomePage() {
         <p className={`container ${styles.shortBenefits}`}>
           Свежесть · Забота · Ваше настроение
         </p>
-      </section>
-      <section
-        className={`container ${styles.assortmentSearch}`}
-        aria-labelledby="assortment-search-title"
-      >
-        <h2 id="assortment-search-title">Найдётся ваш цветок.</h2>
-        <p>
-          Ищите по названию, составу, категории или настроению во всём
-          ассортименте.
-        </p>
-        <SearchBox inline />
       </section>
       <FlowerCatalog />
       <WeeklyFlowers />

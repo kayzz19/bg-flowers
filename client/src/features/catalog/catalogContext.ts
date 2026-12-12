@@ -10,6 +10,7 @@ interface CatalogContextValue {
   isDemo: boolean;
   retry: () => void;
   favoriteIds: string[];
+  recentBouquetIds: string[];
   toggleFavorite: (product: Product) => void;
   clearFavorites: () => void;
   openProduct: (product: Product) => void;

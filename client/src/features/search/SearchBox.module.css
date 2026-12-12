@@ -173,3 +173,133 @@
     min-height: 3.125rem;
   }
 }
+
+.compact .form {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: var(--space-2);
+}
+
+.compact .form input {
+  min-height: 3rem;
+  padding-left: 0.8rem;
+  font-size: 1rem;
+}
+
+.compact .form input:placeholder-shown {
+  padding-right: 0.8rem;
+}
+
+.compact .form > button {
+  justify-content: center;
+  padding-inline: var(--space-3);
+}
+
+.compact .form > button span {
+  display: none;
+}
+
+.compact .panels,
+.compact .panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.compact .panels {
+  margin-top: var(--space-4);
+}
+
+.compact .panel {
+  padding: 0;
+  background: transparent;
+}
+
+.compact .rows {
+  gap: var(--space-1);
+}
+
+.compact .row,
+.compact .historyRow {
+  min-height: 2.75rem;
+  border-color: var(--color-border);
+}
+
+.compact .row {
+  padding: 0.65rem 0.75rem;
+}
+
+.feedback {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.compact .row,
+.featuredCard {
+  background: var(--color-background);
+}
+
+.featuredGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.featuredCard {
+  min-width: 0;
+  padding: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  text-align: left;
+}
+
+.featuredCard:hover {
+  border-color: var(--color-brand);
+}
+
+.productPreview {
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.productPreview img {
+  flex: 0 0 auto;
+  width: 3rem;
+  aspect-ratio: 1;
+  border-radius: var(--radius-control);
+  object-fit: cover;
+}
+
+.featuredCard .productPreview {
+  display: grid;
+  align-content: start;
+  height: 100%;
+}
+
+.featuredCard .productPreview img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+}
+
+.previewName,
+.previewPrice {
+  display: block;
+}
+
+.previewName {
+  font-weight: 500;
+}
+
+.previewPrice {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+}
+
+@media (max-width: 40rem) {
+  .featuredGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

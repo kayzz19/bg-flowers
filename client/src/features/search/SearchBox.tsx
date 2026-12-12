@@ -1,4 +1,11 @@
-import { useId, useRef, useState, type KeyboardEvent } from 'react';
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from 'react';
 import { useNavigate } from 'react-router';
 import closeIcon from '../../assets/figma/close.svg';
 import {
@@ -36,19 +43,51 @@ function readHistory(): string[] {
   }
 }
 
+function productPrice(product: Product, isDemo: boolean) {
+  return `${priceFormat.format(product.price)}${product.kind === 'flower' ? ' / стебель' : ''}${isDemo ? ' (пример)' : ''}`;
+}
+
+function ProductPreview({
+  product,
+  isDemo,
+}: {
+  product: Product;
+  isDemo: boolean;
+}) {
+  const image = product.images[0];
+  return (
+    <span className={styles.productPreview}>
+      {image && <img src={image.url} alt="" loading="lazy" />}
+      <span>
+        <span className={styles.previewName}>{product.name}</span>
+        <span className={styles.previewPrice}>
+          {productPrice(product, isDemo)}
+        </span>
+      </span>
+    </span>
+  );
+}
+
 export function SearchBox({
   initialQuery = '',
   inline = false,
+  compact = false,
+  focusOnOpen = false,
+  onAction,
 }: {
   initialQuery?: string;
   inline?: boolean;
+  compact?: boolean;
+  focusOnOpen?: boolean;
+  onAction?: () => void;
 }) {
   const navigate = useNavigate();
-  const { state, openProduct, isDemo } = useCatalog();
+  const { state, openProduct, isDemo, retry, recentBouquetIds } = useCatalog();
   const listId = useId();
   const hintId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState(initialQuery);
+  const [selection, setSelection] = useState<{ category?: string }>();
   const [history, setHistory] = useState(readHistory);
   const [engaged, setEngaged] = useState(false);
   const [active, setActive] = useState(-1);
@@ -56,16 +95,23 @@ export function SearchBox({
 
   const candidates: Suggestion[] = [];
   if (cleaned && state.status === 'ready') {
-    const category = state.categories.find(({ name }) =>
-      normalizeQuery(name).startsWith(normalizeQuery(cleaned)),
-    );
+    const category =
+      !selection &&
+      state.categories.find(({ name }) =>
+        normalizeQuery(name).startsWith(normalizeQuery(cleaned)),
+      );
     if (
       category &&
       state.products.some((product) => product.categoryId === category.id)
     ) {
       candidates.push({ category });
     }
-    const products = searchProducts(state.products, state.categories, cleaned);
+    const products = searchProducts(
+      state.products,
+      state.categories,
+      cleaned,
+      selection?.category,
+    );
     const first = products[0];
     const otherKind = products.find((product) => product.kind !== first?.kind);
     const ranked = [
@@ -76,11 +122,41 @@ export function SearchBox({
       ),
     ];
     candidates.push(
-      ...ranked.slice(0, 3 - candidates.length).map((product) => ({ product })),
+      ...(selection ? products : ranked.slice(0, 3 - candidates.length)).map(
+        (product) => ({ product }),
+      ),
     );
   }
 
-  const suggestions = engaged ? candidates : [];
+  const suggestions = compact || engaged ? candidates : [];
+  const visibleProducts =
+    compact && !cleaned && state.status === 'ready'
+      ? state.products.filter(({ status }) => status !== 'hidden')
+      : [];
+  const recent = recentBouquetIds.flatMap((id) => {
+    const product = visibleProducts.find(
+      (item) => item.id === id && item.kind === 'bouquet',
+    );
+    return product ? [product] : [];
+  });
+  const featured = recent.length
+    ? recent.slice(0, 3)
+    : [
+        ...visibleProducts.filter(({ kind }) => kind === 'flower').slice(0, 1),
+        ...visibleProducts.filter(({ kind }) => kind === 'bouquet').slice(0, 2),
+      ];
+
+  useLayoutEffect(() => {
+    if (focusOnOpen) inputRef.current?.focus({ preventScroll: true });
+  }, [focusOnOpen]);
+
+  useEffect(() => {
+    if (compact && active >= 0) {
+      document
+        .getElementById(`${listId}-${active}`)
+        ?.scrollIntoView({ block: 'nearest' });
+    }
+  }, [active, compact, listId]);
 
   function saveHistory(next: string[]) {
     setHistory(next);
@@ -106,11 +182,11 @@ export function SearchBox({
     setActive(-1);
   }
 
-  function search(value: string, category?: string) {
+  function search(value: string, category?: string, fullPage = !compact) {
     const phrase = cleanSearchQuery(value);
     dismiss();
     setQuery(phrase);
-    if (!phrase && inline && !initialQuery) {
+    if (!phrase && (compact || (inline && !initialQuery))) {
       inputRef.current?.focus();
       return;
     }
@@ -120,6 +196,11 @@ export function SearchBox({
       remember(phrase);
     }
     if (category) params.set('category', category);
+    if (!fullPage) {
+      setSelection({ category });
+      return;
+    }
+    onAction?.();
     navigate({ pathname: routes.search, search: params.toString() });
   }
 
@@ -128,7 +209,8 @@ export function SearchBox({
       search(suggestion.category.name, suggestion.category.id);
     } else {
       remember(suggestion.product.name);
-      inputRef.current?.focus();
+      if (onAction) onAction();
+      else inputRef.current?.focus();
       dismiss();
       openProduct(suggestion.product);
     }
@@ -164,11 +246,21 @@ export function SearchBox({
     }
   }
 
-  const showPanels = !inline || engaged;
+  const showPanels = compact || !inline || engaged;
+  const showHistory = !compact && history.length > 0;
+  const showExamples = !compact || !cleaned;
+  const panelLabel =
+    selection && cleaned
+      ? 'Результаты поиска'
+      : suggestions.length
+        ? 'Возможно, вы ищете'
+        : showExamples
+          ? 'Примеры запросов'
+          : 'Подсказки';
 
   return (
     <div
-      className={styles.searchBox}
+      className={`${styles.searchBox} ${compact ? styles.compact : ''}`}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) dismiss();
       }}
@@ -197,12 +289,15 @@ export function SearchBox({
             aria-activedescendant={
               suggestions[active] ? `${listId}-${active}` : undefined
             }
-            aria-describedby={hintId}
+            aria-describedby={!compact ? hintId : undefined}
             value={query}
-            placeholder="Название, состав или настроение"
+            placeholder={
+              compact ? 'Цветок или букет' : 'Название, состав или настроение'
+            }
             onFocus={() => setEngaged(true)}
             onClick={() => setEngaged(true)}
             onChange={(event) => {
+              setSelection(undefined);
               setQuery(event.target.value);
               setEngaged(true);
               setActive(-1);
@@ -215,6 +310,7 @@ export function SearchBox({
               className={styles.clearInput}
               aria-label="Очистить поле поиска"
               onClick={() => {
+                setSelection(undefined);
                 setQuery('');
                 setActive(-1);
                 setEngaged(true);
@@ -229,12 +325,15 @@ export function SearchBox({
           Найти <span aria-hidden="true">↗</span>
         </button>
       </form>
-      <p className={styles.hint} id={hintId}>
-        Например, роза, весна или авторский букет. Esc закрывает подсказки.
-      </p>
+      {!compact && (
+        <p className={styles.hint} id={hintId}>
+          Например, роза, весна или авторский букет. Esc закрывает подсказки.
+        </p>
+      )}
       <div className={styles.announcement} role="status">
         {engaged &&
           cleaned &&
+          (!compact || suggestions.length > 0) &&
           (state.status === 'loading'
             ? 'Загружаем ассортимент'
             : state.status === 'ready' && suggestions.length
@@ -249,66 +348,118 @@ export function SearchBox({
               event.preventDefault();
           }}
         >
-          <div className={styles.panel}>
-            <p className={styles.label} id={`${listId}-label`}>
-              {suggestions.length ? 'Возможно, вы ищете' : 'Примеры запросов'}
-            </p>
-            {suggestions.length > 0 ? (
-              <div
-                id={listId}
-                role="listbox"
-                aria-labelledby={`${listId}-label`}
-                className={styles.rows}
-              >
-                {suggestions.map((suggestion, index) => {
-                  const value =
-                    'category' in suggestion
-                      ? suggestion.category
-                      : suggestion.product;
-                  return (
-                    <div
-                      key={`${'category' in suggestion ? 'category' : 'product'}-${value.id}`}
-                      id={`${listId}-${index}`}
-                      role="option"
-                      aria-selected={active === index}
-                      className={styles.row}
-                      onMouseDown={(event) => event.preventDefault()}
-                      onClick={() => choose(suggestion)}
-                    >
-                      {value.name}
-                      {'category' in suggestion
-                        ? ' · категория'
-                        : ` · ${priceFormat.format(suggestion.product.price)}${suggestion.product.kind === 'flower' ? ' / стебель' : ''}${isDemo ? ' (пример)' : ''}`}
-                      <span aria-hidden="true"> →</span>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className={styles.rows}>
-                {examples.map((example) => (
+          {featured.length > 0 ? (
+            <div className={styles.panel}>
+              <p className={styles.label}>
+                {recent.length
+                  ? 'Недавно просмотренные букеты'
+                  : 'Подборка для вдохновения'}
+              </p>
+              <div className={styles.featuredGrid}>
+                {featured.map((product) => (
                   <button
+                    className={styles.featuredCard}
+                    key={product.id}
                     type="button"
-                    className={styles.row}
-                    key={example}
-                    onClick={() => search(example)}
+                    onClick={() => choose({ product })}
                   >
-                    {example} →
+                    <ProductPreview product={product} isDemo={isDemo} />
                   </button>
                 ))}
               </div>
-            )}
-            {cleaned && (
-              <button
-                type="button"
-                className={styles.textButton}
-                onClick={() => search(query)}
-              >
-                Смотреть все совпадения ↗
-              </button>
-            )}
-          </div>
-          {history.length > 0 && (
+            </div>
+          ) : (
+            <div className={styles.panel}>
+              <p className={styles.label} id={`${listId}-label`}>
+                {panelLabel}
+              </p>
+              {suggestions.length > 0 ? (
+                <div
+                  id={listId}
+                  role="listbox"
+                  aria-labelledby={`${listId}-label`}
+                  className={styles.rows}
+                >
+                  {suggestions.map((suggestion, index) => {
+                    const value =
+                      'category' in suggestion
+                        ? suggestion.category
+                        : suggestion.product;
+                    return (
+                      <div
+                        key={`${'category' in suggestion ? 'category' : 'product'}-${value.id}`}
+                        id={`${listId}-${index}`}
+                        role="option"
+                        aria-selected={active === index}
+                        className={styles.row}
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={() => choose(suggestion)}
+                      >
+                        {compact && 'product' in suggestion ? (
+                          <ProductPreview
+                            product={suggestion.product}
+                            isDemo={isDemo}
+                          />
+                        ) : (
+                          <>
+                            {value.name}
+                            {'category' in suggestion
+                              ? ' · категория'
+                              : ` · ${productPrice(suggestion.product, isDemo)}`}
+                            <span aria-hidden="true"> →</span>
+                          </>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : showExamples ? (
+                <div className={styles.rows}>
+                  {examples.map((example) => (
+                    <button
+                      type="button"
+                      className={styles.row}
+                      key={example}
+                      onClick={() => search(example)}
+                    >
+                      {example} →
+                    </button>
+                  ))}
+                </div>
+              ) : state.status === 'error' ? (
+                <div className={styles.rows}>
+                  <p className={styles.feedback} role="status">
+                    Не удалось загрузить подсказки.
+                  </p>
+                  <button
+                    type="button"
+                    className={styles.textButton}
+                    onClick={retry}
+                  >
+                    Повторить
+                  </button>
+                </div>
+              ) : (
+                <p className={styles.feedback} role="status">
+                  {state.status === 'loading'
+                    ? 'Загружаем ассортимент…'
+                    : selection
+                      ? 'Ничего не найдено. Попробуйте другое слово.'
+                      : 'Подсказок пока нет. Попробуйте другое слово.'}
+                </p>
+              )}
+              {cleaned && (!compact || suggestions.length > 0) && (
+                <button
+                  type="button"
+                  className={styles.textButton}
+                  onClick={() => search(query, selection?.category, true)}
+                >
+                  Открыть страницу поиска ↗
+                </button>
+              )}
+            </div>
+          )}
+          {showHistory && (
             <div className={styles.panel}>
               <p className={styles.label}>Недавно искали</p>
               <div className={styles.rows}>
