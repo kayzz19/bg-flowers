@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { routes } from '../../shared/config/routes';
+import { StoreContacts } from '../../shared/ui/StoreContacts';
 import styles from './Footer.module.css';
 
 export function Footer() {
@@ -30,7 +31,7 @@ export function Footer() {
         </nav>
         <div className={styles.contacts}>
           <p className={styles.label}>Давайте на связи</p>
-          <Link to={routes.contact}>Телефон, адрес и часы уточняются</Link>
+          <StoreContacts compact />
         </div>
         <p className={styles.legal}>
           Реквизиты и политика конфиденциальности готовятся

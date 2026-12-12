@@ -7,10 +7,11 @@
   --color-sage: #efefdf;
   --color-accent: #c83950;
   --color-accent-dark: #a52c3f;
+  --color-muted: #667463;
   --color-border: #dcddd3;
   --color-inverse: #fff9f7;
-  --font-display: Georgia, 'Times New Roman', serif;
-  --font-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-body: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
