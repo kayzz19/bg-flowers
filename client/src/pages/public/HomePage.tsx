@@ -26,15 +26,16 @@ function WeeklyFlowers() {
     <section className={styles.weekly} aria-labelledby="weekly-title">
       <div className={`container ${styles.weeklyInner}`}>
         <p className={styles.label}>Сейчас особенно хороши</p>
-        <div className={styles.weeklyHeading}>
+        <div className={styles.weeklyHeading} data-reveal>
           <h2 id="weekly-title">Цветы недели</h2>
           <p>Маленькая подборка большого настроения</p>
         </div>
-        <div className={styles.weeklyGrid}>
+        <div className={styles.weeklyGrid} data-motion-stagger>
           {featured.map(({ product, caption }) => (
             <button
               type="button"
               className={styles.weeklyCard}
+              data-reveal
               key={product.id}
               onClick={() => openProduct(product)}
             >
@@ -67,18 +68,24 @@ export function HomePage() {
       <section className={styles.hero} aria-labelledby="catalog-title">
         <div className={styles.inner}>
           <div className={styles.copy}>
-            <p className={styles.label}>Цветочный магазин с живой душой</p>
-            <h1 id="catalog-title">
+            <p className={styles.label} data-motion-hero>
+              Цветочный магазин с живой душой
+            </p>
+            <h1 id="catalog-title" data-motion-hero>
               Цветы,
               <br className={styles.desktopBreak} /> которые
               <br /> говорят.
             </h1>
-            <p className={styles.intro}>
+            <p className={styles.intro} data-motion-hero data-motion-index="1">
               О любви. О благодарности. О том, что вы рядом.{' '}
               <br className={styles.desktopBreak} />
               Выберите свой цветок — мы поможем с остальным.
             </p>
-            <div className={styles.heroActions}>
+            <div
+              className={styles.heroActions}
+              data-motion-hero
+              data-motion-index="2"
+            >
               <a className="button button--accent" href="#flower-catalog">
                 Выбрать цветы{' '}
                 <span aria-hidden="true" className={styles.desktopArrow}>
@@ -93,7 +100,7 @@ export function HomePage() {
               </span>
             </div>
           </div>
-          <figure className={styles.picture}>
+          <figure className={styles.picture} data-motion-hero="image">
             <img
               src={heroImage}
               width="1024"
@@ -107,7 +114,11 @@ export function HomePage() {
           </figure>
         </div>
       </section>
-      <section className={styles.benefits} aria-label="Преимущества магазина">
+      <section
+        className={styles.benefits}
+        data-reveal
+        aria-label="Преимущества магазина"
+      >
         <ol className={`container ${styles.benefitList}`}>
           <li>
             <span>01</span> Свежесть — наш главный принцип
@@ -127,8 +138,13 @@ export function HomePage() {
       <WeeklyFlowers />
       <section className={styles.florist} aria-labelledby="florist-title">
         <div className={`container ${styles.floristInner}`}>
-          <img src={heroImage} alt={heroAlt} loading="lazy" />
-          <div className={styles.floristCopy}>
+          <img
+            src={heroImage}
+            alt={heroAlt}
+            loading="lazy"
+            data-reveal="image"
+          />
+          <div className={styles.floristCopy} data-reveal data-motion-index="1">
             <p className={styles.label}>Выбор флориста</p>
             <h2 id="florist-title">
               У красоты нет

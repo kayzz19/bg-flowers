@@ -392,6 +392,7 @@ export function SearchBox({
                         role="option"
                         aria-selected={active === index}
                         className={styles.row}
+                        data-motion-state
                         onMouseDown={(event) => event.preventDefault()}
                         onClick={() => choose(suggestion)}
                       >
@@ -428,7 +429,11 @@ export function SearchBox({
                 </div>
               ) : state.status === 'error' ? (
                 <div className={styles.rows}>
-                  <p className={styles.feedback} role="status">
+                  <p
+                    className={styles.feedback}
+                    role="status"
+                    data-motion-state
+                  >
                     Не удалось загрузить подсказки.
                   </p>
                   <button
@@ -440,7 +445,7 @@ export function SearchBox({
                   </button>
                 </div>
               ) : (
-                <p className={styles.feedback} role="status">
+                <p className={styles.feedback} role="status" data-motion-state>
                   {state.status === 'loading'
                     ? 'Загружаем ассортимент…'
                     : selection

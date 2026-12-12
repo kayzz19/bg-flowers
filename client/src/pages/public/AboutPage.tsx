@@ -99,16 +99,16 @@ export function AboutPage() {
         aria-labelledby="about-title"
       >
         <p className={styles.eyebrow}>Давайте знакомиться</p>
-        <h1 id="about-title">
+        <h1 id="about-title" data-motion-hero>
           Ваш цветочный
           <br /> по соседству.
         </h1>
-        <p className={styles.heroIntro}>
+        <p className={styles.heroIntro} data-motion-hero data-motion-index="1">
           Заходите за букетом. Оставайтесь за настроением.
           <br className={styles.desktopOnly} /> Здесь любят живые цветы, тёплые
           разговоры и тех, кто заглядывает просто поздороваться.
         </p>
-        <figure className={styles.heroPhoto}>
+        <figure className={styles.heroPhoto} data-motion-hero="image">
           <div>
             <img src={interior} alt={interiorAlt} fetchPriority="high" />
             <p>Ваш маленький цветочный мир</p>
@@ -117,7 +117,12 @@ export function AboutPage() {
             Интерьер — визуальная концепция
           </figcaption>
         </figure>
-        <a className="button" href={`#${contactsId}`}>
+        <a
+          className="button"
+          href={`#${contactsId}`}
+          data-motion-hero
+          data-motion-index="2"
+        >
           Как нас найти{' '}
           <span className={styles.desktopOnly} aria-hidden="true">
             ↗
@@ -132,12 +137,12 @@ export function AboutPage() {
         <div className={`container ${styles.historyGrid}`}>
           <div>
             <p className={styles.eyebrow}>Наша история</p>
-            <h2 id="history-title">
+            <h2 id="history-title" data-reveal>
               Не просто магазин.
               <br /> Место, где вам рады.
             </h2>
           </div>
-          <div className={styles.story}>
+          <div className={styles.story} data-reveal data-motion-index="1">
             <p>
               «БОГОРОДСКИЕ ЦВЕТЫ» — цветочный магазин, а этот сайт — ещё один
               способ быть к вам ближе.
@@ -157,26 +162,28 @@ export function AboutPage() {
         className={`container ${styles.care}`}
         aria-labelledby="care-title"
       >
-        <h2 id="care-title">Всё начинается с внимания</h2>
-        <div className={styles.principles}>
-          <article>
+        <h2 id="care-title" data-reveal>
+          Всё начинается с внимания
+        </h2>
+        <div className={styles.principles} data-motion-stagger>
+          <article data-reveal>
             <h3>Свежесть и уход</h3>
             <p>
               Расскажем, как ухаживать за цветами и дольше сохранить их красоту.
             </p>
           </article>
-          <article>
+          <article data-reveal>
             <h3>Букет под ваш повод</h3>
             <p>
               Поможем выбрать сочетание и согласуем сезонные замены до сборки.
             </p>
           </article>
-          <article>
+          <article data-reveal>
             <h3>Живое общение</h3>
             <p>Наличие, состав и удобный способ получения уточняем лично.</p>
           </article>
         </div>
-        <div className={styles.interior}>
+        <div className={styles.interior} data-reveal data-motion-index="1">
           <img src={interior} alt={interiorAlt} loading="lazy" />
           <div>
             <h3>
@@ -198,7 +205,9 @@ export function AboutPage() {
         tabIndex={-1}
         aria-labelledby="contacts-title"
       >
-        <h2 id="contacts-title">Будем рады встрече</h2>
+        <h2 id="contacts-title" data-reveal>
+          Будем рады встрече
+        </h2>
         <StoreContacts showMaps />
       </section>
 
@@ -206,9 +215,11 @@ export function AboutPage() {
         className={`container ${styles.delivery}`}
         aria-labelledby="delivery-title"
       >
-        <h2 id="delivery-title">От наших рук — к вашим</h2>
-        <div className={styles.deliveryGrid}>
-          <article>
+        <h2 id="delivery-title" data-reveal>
+          От наших рук — к вашим
+        </h2>
+        <div className={styles.deliveryGrid} data-motion-stagger>
+          <article data-reveal>
             <span className={styles.desktopOnly} aria-hidden="true">
               01
             </span>
@@ -222,7 +233,7 @@ export function AboutPage() {
               <p>Условия и зона доставки уточняются у магазина.</p>
             </div>
           </article>
-          <article>
+          <article data-reveal>
             <span className={styles.desktopOnly} aria-hidden="true">
               02
             </span>
@@ -256,11 +267,11 @@ export function AboutPage() {
       <section className={styles.cats} aria-labelledby="cats-title">
         <div className={`container ${styles.catsGrid}`}>
           <p className={styles.eyebrow}>Ещё немного тепла</p>
-          <h2 id="cats-title">
+          <h2 id="cats-title" data-reveal>
             Наши пушистые
             <br /> сотрудники
           </h2>
-          <figure>
+          <figure data-reveal="image">
             {cats.map((cat) => (
               <img
                 key={cat.name}
@@ -273,7 +284,7 @@ export function AboutPage() {
               Под заботой волонтёров · иллюстрации
             </figcaption>
           </figure>
-          <p className={styles.catsIntro}>
+          <p className={styles.catsIntro} data-reveal data-motion-index="1">
             О котиках заботятся волонтёры. Некоторые ищут дом — спросите, кто
             готов к знакомству.
           </p>

@@ -668,3 +668,71 @@
     margin-block: 1.25rem;
   }
 }
+
+.photoButton {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cardMedia {
+    transition: box-shadow var(--motion-normal) var(--motion-ease);
+  }
+
+  .cardImage {
+    transition: scale var(--motion-slow) var(--motion-ease-out);
+  }
+
+  .favorite[aria-pressed='true'] img {
+    animation: favorite-heart var(--motion-normal) var(--motion-ease-out);
+  }
+
+  .favorite:active {
+    scale: 0.96;
+  }
+
+  .priceFilter[open] .pricePanel,
+  .notice {
+    animation: motion-page-in var(--motion-normal) var(--motion-ease-out);
+  }
+
+  .productDialog:not([data-closing]) .detailImage {
+    animation: motion-image-reveal var(--motion-reveal) var(--motion-ease-out)
+      both;
+  }
+
+  .productDialog:not([data-closing]) .detailCopy > * {
+    animation: motion-hero-in var(--motion-slow) var(--motion-ease-out) both;
+  }
+
+  .productDialog:not([data-closing]) .detailCopy > :nth-child(2) {
+    animation-delay: var(--motion-stagger);
+  }
+
+  .productDialog:not([data-closing]) .detailCopy > :nth-child(3) {
+    animation-delay: calc(var(--motion-stagger) * 2);
+  }
+
+  .productDialog:not([data-closing]) .detailCopy > :nth-child(n + 4) {
+    animation-delay: calc(var(--motion-stagger) * 3);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .card:hover .cardImage {
+    scale: 1.045;
+  }
+
+  .card:hover .cardMedia {
+    box-shadow: 0 0.35rem 1rem rgb(40 83 61 / 14%);
+  }
+}
+
+@keyframes favorite-heart {
+  0%,
+  100% {
+    scale: 1;
+  }
+  55% {
+    scale: 1.18;
+  }
+}

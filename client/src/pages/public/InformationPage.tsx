@@ -14,7 +14,7 @@ const titles = {
 export function InformationPage({ section }: { section: keyof typeof titles }) {
   return (
     <section className={`container ${styles.page}`}>
-      <h1>{titles[section]}</h1>
+      <h1 data-motion-hero>{titles[section]}</h1>
       {section === 'contact' && (
         <>
           <p>Выберите магазин, чтобы связаться с флористом.</p>

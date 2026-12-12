@@ -22,6 +22,8 @@ export function ProductCard({
   return (
     <article
       className={styles.card}
+      data-product-id={product.id}
+      data-reveal
       data-layout={bouquet ? 'bouquet' : compact ? 'compact' : 'flower'}
     >
       <div className={styles.cardMedia}>

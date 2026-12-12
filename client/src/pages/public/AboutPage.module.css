@@ -592,20 +592,3 @@
     margin-top: 1.25rem;
   }
 }
-
-@media (prefers-reduced-motion: no-preference) and (min-width: 45.01rem) {
-  .hero h1 {
-    animation: entrance 650ms ease-out;
-  }
-}
-
-@keyframes entrance {
-  from {
-    opacity: 0.9;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}

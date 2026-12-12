@@ -12,6 +12,7 @@ import type {
 import { useCatalog } from '../../features/catalog/catalogContext';
 import { CatalogStatus } from '../../features/catalog/CatalogStatus';
 import { ProductCard } from '../../features/catalog/ProductCard';
+import { ProductGrid } from '../../features/catalog/ProductGrid';
 import styles from './BouquetsPage.module.css';
 
 const budgets = [
@@ -59,10 +60,13 @@ function BouquetPicker({ products }: { products: Bouquet[] }) {
   return (
     <section className={styles.picker} aria-labelledby="picker-heading">
       <div className="container">
-        <h2 id="picker-heading">Есть повод. Найдётся букет.</h2>
+        <h2 id="picker-heading" data-reveal>
+          Есть повод. Найдётся букет.
+        </h2>
         <p>Можно выбрать только повод или добавить бюджет, палитру и стиль.</p>
         <form
           className={styles.pickerForm}
+          data-reveal
           onReset={() => setResults(undefined)}
           onSubmit={(event) => {
             event.preventDefault();
@@ -117,16 +121,16 @@ function BouquetPicker({ products }: { products: Bouquet[] }) {
           </div>
         </form>
         {results && (
-          <div className={styles.recommendations}>
+          <div className={styles.recommendations} data-motion-state>
             <h3>Вашему настроению подойдут</h3>
             <p role="status">
               {results.length
                 ? `Найдено: ${results.length}`
                 : 'Пока нет совпадений. Попробуйте изменить пожелания.'}
             </p>
-            <div className={styles.recommendationGrid}>
+            <div className={styles.recommendationGrid} data-motion-stagger>
               {results.map((product) => (
-                <article key={product.id}>
+                <article key={product.id} data-reveal>
                   {product.images[0] && (
                     <img
                       src={product.images[0].url}
@@ -186,7 +190,7 @@ function BouquetCatalog({
         className={`container ${styles.catalog}`}
         aria-labelledby="bouquet-heading"
       >
-        <div className={styles.heading}>
+        <div className={styles.heading} data-reveal>
           <h2 id="bouquet-heading">Каждому чувству — свой букет</h2>
           <p>Выберите настроение, а не только цветы</p>
         </div>
@@ -257,7 +261,7 @@ function BouquetCatalog({
         <p className={styles.count} role="status">
           Букеты: {filtered.length} · Состав и стоимость уточняйте у флориста
         </p>
-        <div className={styles.availability}>
+        <div className={styles.availability} data-reveal>
           <p>
             Соберём с заботой. Наличие цветов и точный состав уточните у
             флориста.
@@ -267,11 +271,11 @@ function BouquetCatalog({
           </button>
         </div>
         {filtered.length ? (
-          <div className={styles.cards}>
+          <ProductGrid className={styles.cards} products={filtered}>
             {filtered.map((product) => (
               <ProductCard key={product.id} product={product} compact bouquet />
             ))}
-          </div>
+          </ProductGrid>
         ) : (
           <p className={styles.count}>
             Пока ни одного совпадения. Попробуйте изменить фильтры.
@@ -294,12 +298,19 @@ export function BouquetsPage() {
       <section className={`container ${styles.hero}`}>
         <div>
           <p className={styles.label}>Букеты и композиции</p>
-          <h1>
+          <h1 data-motion-hero>
             Вместо
             <br /> тысячи слов.
           </h1>
-          <p>Собираем букеты для признаний, встреч и самых тихих моментов.</p>
-          <a className="button button--accent" href="#bouquet-catalog">
+          <p data-motion-hero data-motion-index="1">
+            Собираем букеты для признаний, встреч и самых тихих моментов.
+          </p>
+          <a
+            className="button button--accent"
+            href="#bouquet-catalog"
+            data-motion-hero
+            data-motion-index="2"
+          >
             Найти свой букет ↗
           </a>
         </div>
@@ -307,6 +318,7 @@ export function BouquetsPage() {
           src={cover}
           alt="Тёплый букет с персиковыми и розовыми цветами"
           fetchPriority="high"
+          data-motion-hero="image"
         />
       </section>
       {state.status === 'ready' ? (

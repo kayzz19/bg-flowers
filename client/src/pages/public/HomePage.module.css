@@ -188,23 +188,6 @@
   margin-top: 2.5rem;
 }
 
-@keyframes hero-entrance {
-  from {
-    opacity: 0.9;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) and (min-width: 45.01rem) {
-  .copy h1 {
-    animation: hero-entrance 650ms ease-out;
-  }
-}
-
 @media (max-width: 45rem) {
   .inner {
     grid-template-columns: 1fr;
@@ -219,6 +202,8 @@
     font-size: 0.75rem;
   }
   .copy h1 {
+    /* Keep the fallback line breaks close to Cormorant during font loading. */
+    font-family: 'Cormorant Garamond', 'Times New Roman', serif;
     margin-block: 1.25rem;
     font-size: clamp(2.35rem, 12.3vw, 4rem);
     line-height: 1.14;
@@ -283,5 +268,61 @@
   }
   .floristCopy a {
     margin-top: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero {
+    position: relative;
+  }
+
+  .hero::before {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      112deg,
+      transparent,
+      var(--color-background) 48%,
+      transparent
+    );
+    content: '';
+    pointer-events: none;
+    animation: hero-light var(--motion-reveal) var(--motion-ease-out) both;
+  }
+
+  .hero .copy {
+    position: relative;
+  }
+}
+
+@keyframes hero-light {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (min-width: 58rem) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .picture {
+      overflow: hidden;
+    }
+
+    .picture img {
+      animation: hero-photo-drift linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+
+@keyframes hero-photo-drift {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateY(1.25%) scale(1.035);
   }
 }

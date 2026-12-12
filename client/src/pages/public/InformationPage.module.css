@@ -33,3 +33,46 @@
 .questions details[open] > summary {
   margin-bottom: var(--space-4);
 }
+
+.questions summary::marker {
+  color: var(--color-brand);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .questions details[open] > :not(summary) {
+    animation: motion-page-in var(--motion-normal) var(--motion-ease-out);
+  }
+}
+
+@supports selector(details::details-content) and
+  (interpolate-size: allow-keywords) {
+  @media (prefers-reduced-motion: no-preference) {
+    .questions details {
+      interpolate-size: allow-keywords;
+    }
+
+    .questions details::details-content {
+      block-size: 0;
+      overflow: clip;
+      opacity: 0;
+      transition:
+        block-size var(--motion-normal) var(--motion-ease-out),
+        opacity var(--motion-fast) var(--motion-ease),
+        content-visibility var(--motion-normal) allow-discrete;
+    }
+
+    .questions details[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+
+    .questions details[open] > summary {
+      margin-bottom: 0;
+    }
+
+    .questions details > :not(summary) {
+      margin-top: var(--space-4);
+      animation: none;
+    }
+  }
+}

@@ -60,6 +60,7 @@ export function Header() {
             aria-controls={menuId}
             onClick={() => setMenuOpen(!menuOpen)}
           >
+            <span className={styles.menuIcon} aria-hidden="true" />
             Меню
           </button>
           <div id={menuId} className={styles.actions} data-open={menuOpen}>

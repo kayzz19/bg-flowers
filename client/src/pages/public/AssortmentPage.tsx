@@ -7,6 +7,7 @@ import {
 import { useCatalog } from '../../features/catalog/catalogContext';
 import { CatalogStatus } from '../../features/catalog/CatalogStatus';
 import { ProductCard } from '../../features/catalog/ProductCard';
+import { ProductGrid } from '../../features/catalog/ProductGrid';
 import { SearchBox } from '../../features/search/SearchBox';
 import { routes } from '../../shared/config/routes';
 import styles from './AssortmentPage.module.css';
@@ -44,7 +45,9 @@ export function SearchPage() {
           <Link to={routes.catalog}>Главная</Link> /{' '}
           <span aria-current="page">Поиск</span>
         </nav>
-        <h1>{query ? 'Цветы по вашему запросу.' : 'Найдётся ваш цветок.'}</h1>
+        <h1 data-motion-hero>
+          {query ? 'Цветы по вашему запросу.' : 'Найдётся ваш цветок.'}
+        </h1>
         {query ? (
           <p>
             По запросу «{query}»
@@ -98,17 +101,20 @@ export function SearchPage() {
             )}
             {products.length > 0 ? (
               <>
-                <div className={`${styles.cards} ${styles.searchCards}`}>
+                <ProductGrid
+                  className={`${styles.cards} ${styles.searchCards}`}
+                  products={products}
+                >
                   {products.map((product) => (
                     <ProductCard key={product.id} product={product} compact />
                   ))}
-                </div>
+                </ProductGrid>
                 {isDemo && (
                   <p className={styles.note}>Цены — примеры для макета.</p>
                 )}
               </>
             ) : query ? (
-              <div className={styles.empty}>
+              <div className={styles.empty} data-motion-state>
                 <h3>
                   {matches.length
                     ? 'В этом разделе совпадений нет'
@@ -157,7 +163,7 @@ export function FavoritesPage() {
       <section className={styles.hero}>
         <div className="container">
           <p className={styles.label}>Избранное</p>
-          <h1>
+          <h1 data-motion-hero>
             {empty
               ? 'Здесь начнётся ваша подборка.'
               : 'То, что тронуло сердце.'}
@@ -204,14 +210,15 @@ export function FavoritesPage() {
                 </button>
               )}
             </div>
-            <div
+            <ProductGrid
               className={styles.cards}
-              data-variant={empty ? 'suggested' : 'saved'}
+              variant={empty ? 'suggested' : 'saved'}
+              products={empty ? suggested : products}
             >
               {(empty ? suggested : products).map((product) => (
                 <ProductCard key={product.id} product={product} compact />
               ))}
-            </div>
+            </ProductGrid>
             {isDemo && (
               <p className={styles.note}>
                 Цены — примеры для макета. Наличие и состав подтвердит флорист.
@@ -220,7 +227,7 @@ export function FavoritesPage() {
           </section>
         )}
       {products.length > 0 && (
-        <section className={styles.favoritesNote}>
+        <section className={styles.favoritesNote} data-reveal>
           <div className="container">
             <h2>Красивое решение — вместе.</h2>
             <p>

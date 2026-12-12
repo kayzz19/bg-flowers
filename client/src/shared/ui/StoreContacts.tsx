@@ -12,6 +12,7 @@ export function StoreContacts({
     <ul
       className={`${styles.list} ${compact ? styles.compact : ''}`}
       aria-label="Контакты магазинов"
+      data-motion-stagger={showMaps || undefined}
     >
       {stores.map(
         ({ id, address, phone, mapUrl, mapProvider, mapEmbedUrl }) => (
@@ -19,6 +20,7 @@ export function StoreContacts({
             key={id}
             className={styles.store}
             data-map={showMaps || undefined}
+            data-reveal={showMaps || undefined}
           >
             <div className={styles.contactDetails}>
               {showMaps && <p className={styles.city}>{storeCity}</p>}

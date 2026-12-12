@@ -198,7 +198,9 @@ export function CatalogProvider({
       <div role="status" className={notice ? styles.notice : undefined}>
         {notice && (
           <>
-            <span>{notice.message}</span>
+            <span key={notice.message} data-motion-state>
+              {notice.message}
+            </span>
             {notice.link && (
               <Link to={routes.favorites} onClick={() => setNotice(undefined)}>
                 В избранное ↗

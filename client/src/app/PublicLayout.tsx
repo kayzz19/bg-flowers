@@ -1,16 +1,28 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigationType } from 'react-router';
 import { catalogApi } from '../entities/catalog/api';
 import { CatalogProvider } from '../features/catalog/CatalogProvider';
 import { demoCatalogApi } from '../mocks/catalog';
-import { Header } from '../widgets/header/Header';
+import { useScrollReveal } from '../shared/motion/useScrollReveal';
 import { Footer } from '../widgets/footer/Footer';
+import { Header } from '../widgets/header/Header';
+
+function RouteContent({ animate }: { animate: boolean }) {
+  const [animateEntry] = useState(animate);
+
+  return (
+    <div data-motion-page={animateEntry ? '' : undefined}>
+      <Outlet />
+    </div>
+  );
+}
 
 export function PublicLayout() {
   const { pathname } = useLocation();
   const navigationType = useNavigationType();
   const previousPath = useRef(pathname);
   const main = useRef<HTMLElement>(null);
+  useScrollReveal(main);
 
   useEffect(() => {
     if (previousPath.current === pathname) {
@@ -34,7 +46,7 @@ export function PublicLayout() {
         </a>
         <Header />
         <main id="main-content" ref={main} tabIndex={-1}>
-          <Outlet />
+          <RouteContent key={pathname} animate={navigationType !== 'POP'} />
         </main>
         <Footer />
       </div>

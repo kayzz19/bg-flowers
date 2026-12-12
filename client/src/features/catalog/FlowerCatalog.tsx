@@ -14,6 +14,7 @@ import { routes } from '../../shared/config/routes';
 import { useCatalog } from './catalogContext';
 import { CatalogStatus } from './CatalogStatus';
 import { ProductCard } from './ProductCard';
+import { ProductGrid } from './ProductGrid';
 import styles from './Catalog.module.css';
 
 const sortOptions = [
@@ -298,13 +299,13 @@ function FlowerFilters({
       )}
 
       {matches.length ? (
-        <div className={styles.cardGrid}>
+        <ProductGrid className={styles.cardGrid} products={matches}>
           {matches.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
-        </div>
+        </ProductGrid>
       ) : (
-        <div className={styles.empty}>
+        <div className={styles.empty} data-motion-state>
           <h3>
             {flowers.length
               ? 'Пока ни одного совпадения'
@@ -344,7 +345,7 @@ export function FlowerCatalog() {
       id="flower-catalog"
       aria-labelledby="flower-heading"
     >
-      <div className={styles.sectionHeading}>
+      <div className={styles.sectionHeading} data-reveal>
         <h2 id="flower-heading">Найдите свой цветок</h2>
         <p>Соберите букет по одному стеблю</p>
       </div>
