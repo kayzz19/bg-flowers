@@ -2,12 +2,11 @@ import { useId, useState } from 'react';
 import { Link } from 'react-router';
 import closeIcon from '../../assets/figma/close.svg';
 import gingerCat from '../../assets/figma/ginger-cat.jpg';
-import mapPin from '../../assets/figma/map-pin.svg';
 import interior from '../../assets/figma/shop-interior.jpg';
 import tabbyCat from '../../assets/figma/tabby-cat.jpg';
-import { useCatalog } from '../../features/catalog/catalogContext';
 import { routes } from '../../shared/config/routes';
 import { Modal } from '../../shared/ui/Modal';
+import { StoreContacts } from '../../shared/ui/StoreContacts';
 import styles from './AboutPage.module.css';
 
 const contactsId = 'contacts';
@@ -87,78 +86,6 @@ function CatsDialog({ onClose }: { onClose: () => void }) {
         Знакомство → беседа с волонтёром → согласование переезда.
       </p>
     </Modal>
-  );
-}
-
-function StoreContacts() {
-  const { openContact } = useCatalog();
-
-  return (
-    <section
-      className={`container ${styles.contacts}`}
-      id={contactsId}
-      tabIndex={-1}
-      aria-labelledby="contacts-title"
-    >
-      <h2 id="contacts-title">Будем рады встрече</h2>
-      <div className={styles.contactGrid}>
-        <div className={styles.contactCard}>
-          <p className={styles.eyebrow}>Богородские цветы</p>
-          <h3>Адрес уточняется</h3>
-          <p className={styles.contactIntro}>
-            Точный адрес магазина появится здесь
-          </p>
-          <dl>
-            <div>
-              <dt>График работы</dt>
-              <dd>Уточняется</dd>
-            </div>
-            <div>
-              <dt>
-                <span>Телефон</span>
-                <span className={styles.desktopOnly}> магазина</span>
-              </dt>
-              <dd>Номер уточняется</dd>
-            </div>
-          </dl>
-          <button
-            type="button"
-            className={`button ${styles.call}`}
-            onClick={openContact}
-          >
-            <span className={styles.desktopOnly}>Позвонить в магазин ↗</span>
-            <span className={styles.mobileOnly}>Контакты скоро появятся</span>
-          </button>
-        </div>
-        <p className={`${styles.note} ${styles.contactNote}`}>
-          Адрес, телефон и график работы опубликуем после подтверждения.
-        </p>
-        <figure className={styles.mapFigure}>
-          <div className={styles.map}>
-            <div className={styles.mapShapes} aria-hidden="true">
-              <i />
-              <i />
-              <i />
-              <i />
-              <i />
-              <i />
-              <i />
-            </div>
-            <p className={styles.mapLabel}>Условная карта · макет</p>
-            <div className={styles.mapSpot}>
-              <img src={mapPin} alt="" />
-              <div>
-                <p>Здесь будет ваш магазин</p>
-                <p className={styles.note}>После уточнения адреса</p>
-              </div>
-            </div>
-          </div>
-          <figcaption className={styles.mapCaption}>
-            Маршрут появится после подтверждения адреса.
-          </figcaption>
-        </figure>
-      </div>
-    </section>
   );
 }
 
@@ -265,7 +192,15 @@ export function AboutPage() {
         </div>
       </section>
 
-      <StoreContacts />
+      <section
+        className={`container ${styles.contacts}`}
+        id={contactsId}
+        tabIndex={-1}
+        aria-labelledby="contacts-title"
+      >
+        <h2 id="contacts-title">Будем рады встрече</h2>
+        <StoreContacts showMaps />
+      </section>
 
       <section
         className={`container ${styles.delivery}`}
@@ -298,7 +233,9 @@ export function AboutPage() {
                 <li>Согласуйте состав и время готовности.</li>
                 <li>Заберите букет в магазине.</li>
               </ol>
-              <p>Адрес и график опубликуем после проверки.</p>
+              <p>
+                <a href={`#${contactsId}`}>Адреса и часы работы магазинов</a>
+              </p>
             </div>
           </article>
         </div>

@@ -13,9 +13,23 @@
   max-width: 52ch;
 }
 
-.links {
+.questions {
   display: grid;
-  gap: var(--space-2);
-  padding-left: var(--space-5);
-  margin: 0;
+  width: min(100%, 48rem);
+  gap: var(--space-3);
+}
+
+.questions details {
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-control);
+  background: var(--color-sage);
+}
+
+.questions summary {
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.questions details[open] > summary {
+  margin-bottom: var(--space-4);
 }

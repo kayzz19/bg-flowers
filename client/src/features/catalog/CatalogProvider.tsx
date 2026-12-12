@@ -141,18 +141,18 @@ export function CatalogProvider({
         />
       )}
       {overlay?.kind === 'contact' && (
-        <Dialog title="Скоро будем на связи." onClose={closeOverlay}>
-          <p>Проверенный телефон, адрес и часы работы ещё уточняются.</p>
+        <Dialog title="Выберите магазин" onClose={closeOverlay}>
+          <StoreContacts compact />
           <form method="dialog" className={styles.dialogActions}>
             <button type="submit" className="button" autoFocus>
-              Понятно
+              Закрыть
             </button>
             <Link
-              to={routes.about}
+              to={routes.contact}
               className="button button--outline"
               onClick={closeOverlay}
             >
-              О магазине
+              Контакты магазинов
             </Link>
           </form>
         </Dialog>
