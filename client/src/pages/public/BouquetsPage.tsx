@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import cover from '../../assets/figma/warm-bouquet.jpg';
 import {
   filterProducts,
@@ -21,6 +21,8 @@ const budgets = [
   { label: '5 000–7 000 ₽', min: 5000, max: 7000 },
   { label: 'От 7 000 ₽', min: 7000 },
 ];
+
+const seasonLabels = ['Весна', 'Лето', 'Осень', 'Зима', 'Круглый год'];
 
 const pickerOptions = [
   {
@@ -172,6 +174,7 @@ function BouquetCatalog({
   const [season, setSeason] = useState('');
   const [price, setPrice] = useState('');
   const [sort, setSort] = useState<ProductQuery['sort']>();
+  const priceFilter = useRef<HTMLSelectElement>(null);
   const budget = budgets.find(({ label }) => label === price);
   const filtered = filterProducts(products, categories, {
     category,
@@ -182,6 +185,19 @@ function BouquetCatalog({
     sort,
   });
   const colors = [...new Set(products.flatMap(({ colors }) => colors))];
+  const seasons = seasonLabels.filter((label) =>
+    products.some(({ tags }) => tags.includes(label)),
+  );
+  const hasFilters = Boolean(category || palette || season || price || sort);
+
+  function resetFilters() {
+    setCategory('');
+    setPalette('');
+    setSeason('');
+    setPrice('');
+    setSort(undefined);
+    priceFilter.current?.focus();
+  }
 
   return (
     <>
@@ -210,6 +226,7 @@ function BouquetCatalog({
         </div>
         <div className={styles.filters}>
           <select
+            ref={priceFilter}
             aria-label="Цена за букет"
             value={price}
             onChange={(event) => setPrice(event.target.value)}
@@ -231,12 +248,14 @@ function BouquetCatalog({
           </select>
           <select
             aria-label="Сезон"
+            disabled={seasons.length === 0}
             value={season}
             onChange={(event) => setSeason(event.target.value)}
           >
             <option value="">Сезон</option>
-            <option>Весна</option>
-            <option>Лето</option>
+            {seasons.map((label) => (
+              <option key={label}>{label}</option>
+            ))}
           </select>
           <select
             aria-label="Сортировка"
@@ -258,9 +277,19 @@ function BouquetCatalog({
             <option value="name">По названию А–Я</option>
           </select>
         </div>
-        <p className={styles.count} role="status">
-          Букеты: {filtered.length} · Состав и стоимость уточняйте у флориста
-        </p>
+        <div className={styles.filterSummary}>
+          <p className={styles.count} role="status">
+            Букеты: {filtered.length} · Состав и стоимость уточняйте у флориста
+          </p>
+          <button
+            className="button button--outline"
+            type="button"
+            onClick={resetFilters}
+            disabled={!hasFilters}
+          >
+            Сбросить фильтры
+          </button>
+        </div>
         <div className={styles.availability} data-reveal>
           <p>
             Соберём с заботой. Наличие цветов и точный состав уточните у
@@ -277,9 +306,22 @@ function BouquetCatalog({
             ))}
           </ProductGrid>
         ) : (
-          <p className={styles.count}>
-            Пока ни одного совпадения. Попробуйте изменить фильтры.
-          </p>
+          <div className={styles.empty}>
+            <p className={styles.count}>
+              {products.length
+                ? 'По выбранным фильтрам букеты не найдены.'
+                : 'В каталоге пока нет букетов.'}
+            </p>
+            {hasFilters && (
+              <button
+                className="button button--outline"
+                type="button"
+                onClick={resetFilters}
+              >
+                Сбросить фильтры
+              </button>
+            )}
+          </div>
         )}
         {isDemo && (
           <p className={styles.count}>Цены и составы приведены для макета.</p>

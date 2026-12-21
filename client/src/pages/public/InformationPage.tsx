@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { routes } from '../../shared/config/routes';
 import { storeOpeningHours } from '../../shared/config/stores';
 import { StoreContacts } from '../../shared/ui/StoreContacts';
+import { DemoFeedbackForm } from './DemoFeedbackForm';
 import styles from './InformationPage.module.css';
 
 const titles = {
@@ -17,8 +18,9 @@ export function InformationPage({ section }: { section: keyof typeof titles }) {
       <h1 data-motion-hero>{titles[section]}</h1>
       {section === 'contact' && (
         <>
-          <p>Выберите магазин, чтобы связаться с флористом.</p>
+          <h2>Адреса и часы работы</h2>
           <StoreContacts showMaps />
+          <DemoFeedbackForm kind="question" />
         </>
       )}
       {section === 'deliveryPayment' && (
@@ -30,7 +32,12 @@ export function InformationPage({ section }: { section: keyof typeof titles }) {
           <StoreContacts />
         </>
       )}
-      {section === 'reviews' && <p>Раздел отзывов готовится к открытию.</p>}
+      {section === 'reviews' && (
+        <>
+          <p>Опубликованных отзывов пока нет.</p>
+          <DemoFeedbackForm kind="review" />
+        </>
+      )}
       {section === 'faq' && (
         <div className={styles.questions}>
           <details>
