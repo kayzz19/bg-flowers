@@ -1,0 +1,154 @@
+.button {
+  --flower-progress: var(--scroll-progress, 0);
+  position: fixed;
+  z-index: var(--layer-floating-control);
+  inset-inline-end: max(var(--space-5), env(safe-area-inset-right));
+  inset-block-end: max(var(--space-5), env(safe-area-inset-bottom));
+  display: grid;
+  width: clamp(3.5rem, 5vw, 4.5rem);
+  aspect-ratio: 1;
+  place-items: center;
+  padding: 0;
+  visibility: hidden;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-background);
+  color: var(--color-brand);
+  box-shadow: 0 0.3rem 1.15rem rgb(40 83 61 / 15%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.button[data-visible] {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+:global(body:has([data-catalog-notice])) .button {
+  inset-block-end: calc(
+    max(var(--space-5), env(safe-area-inset-bottom)) + 4.5rem
+  );
+}
+
+.icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.track,
+.progress {
+  fill: none;
+}
+
+.track {
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.progress {
+  stroke: var(--color-brand);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--scroll-progress, 0));
+}
+
+.plant,
+.stem {
+  transform-origin: 40px 64px;
+}
+
+.stem {
+  transform: scaleY(calc(0.62 + 0.38 * var(--flower-progress)));
+}
+
+.stalk,
+.arrow {
+  fill: none;
+  stroke: var(--color-brand);
+  stroke-width: 1.45;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.leaf {
+  fill: var(--color-sage);
+  stroke: var(--color-brand);
+  stroke-width: 1.05;
+  stroke-linejoin: round;
+}
+
+.blossom {
+  transform: translateY(calc(11.4px * (1 - var(--flower-progress))));
+}
+
+.petal {
+  transform: scale(
+    calc(0.48 + 0.52 * var(--flower-progress)),
+    calc(0.49 + 0.51 * var(--flower-progress))
+  );
+  transform-origin: 40px 34px;
+  fill: var(--color-rose);
+  stroke: var(--color-accent);
+  stroke-width: 0.8;
+  stroke-opacity: 0.62;
+}
+
+.center {
+  fill: var(--color-background);
+  stroke: var(--color-accent);
+  stroke-width: 0.85;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button {
+    translate: 0 0.4rem;
+    transition:
+      opacity var(--motion-normal) var(--motion-ease-out),
+      translate var(--motion-normal) var(--motion-ease-out),
+      visibility var(--motion-normal),
+      box-shadow var(--motion-fast) var(--motion-ease);
+  }
+
+  .button[data-visible] {
+    translate: none;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .button:hover {
+    box-shadow: 0 0.5rem 1.35rem rgb(40 83 61 / 20%);
+  }
+
+  .button:hover .plant {
+    animation: sway 1.45s var(--motion-ease);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    --flower-progress: 1;
+  }
+}
+
+@media (max-width: 45rem) {
+  .button {
+    inset-inline-end: max(var(--space-4), env(safe-area-inset-right));
+    inset-block-end: max(var(--space-4), env(safe-area-inset-bottom));
+  }
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  30% {
+    rotate: 6deg;
+  }
+  68% {
+    rotate: -4deg;
+  }
+}

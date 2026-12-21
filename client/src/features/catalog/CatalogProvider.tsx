@@ -195,7 +195,11 @@ export function CatalogProvider({
           </form>
         </Dialog>
       )}
-      <div role="status" className={notice ? styles.notice : undefined}>
+      <div
+        role="status"
+        data-catalog-notice={notice ? '' : undefined}
+        className={notice ? styles.notice : undefined}
+      >
         {notice && (
           <>
             <span key={notice.message} data-motion-state>

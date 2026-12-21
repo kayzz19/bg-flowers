@@ -23,6 +23,7 @@
   --radius-control: 0.25rem;
   --radius-pill: 100vw;
   --shadow-dialog: 0 1rem 3rem rgb(29 62 46 / 20%);
+  --layer-floating-control: 2;
   --layer-skip-link: 2;
   --content-width: 90rem;
   --gutter: clamp(1.5rem, 3.9vw, 3.5rem);

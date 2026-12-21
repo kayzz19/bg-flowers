@@ -4,6 +4,7 @@ import { catalogApi } from '../entities/catalog/api';
 import { CatalogProvider } from '../features/catalog/CatalogProvider';
 import { demoCatalogApi } from '../mocks/catalog';
 import { useScrollReveal } from '../shared/motion/useScrollReveal';
+import { BloomToTop } from '../shared/ui/BloomToTop/BloomToTop';
 import { Footer } from '../widgets/footer/Footer';
 import { Header } from '../widgets/header/Header';
 
@@ -22,6 +23,7 @@ export function PublicLayout() {
   const navigationType = useNavigationType();
   const previousPath = useRef(pathname);
   const main = useRef<HTMLElement>(null);
+  const skipLink = useRef<HTMLAnchorElement>(null);
   useScrollReveal(main);
 
   useEffect(() => {
@@ -41,7 +43,7 @@ export function PublicLayout() {
   return (
     <CatalogProvider api={isDemo ? demoCatalogApi : catalogApi} isDemo={isDemo}>
       <div className="site-layout">
-        <a className="skip-link" href="#main-content">
+        <a className="skip-link" href="#main-content" ref={skipLink}>
           К основному содержимому
         </a>
         <Header />
@@ -49,6 +51,7 @@ export function PublicLayout() {
           <RouteContent key={pathname} animate={navigationType !== 'POP'} />
         </main>
         <Footer />
+        <BloomToTop focusTarget={skipLink} />
       </div>
     </CatalogProvider>
   );

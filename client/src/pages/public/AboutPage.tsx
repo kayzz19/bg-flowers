@@ -8,6 +8,7 @@ import { routes } from '../../shared/config/routes';
 import { Modal } from '../../shared/ui/Modal';
 import { StoreContacts } from '../../shared/ui/StoreContacts';
 import styles from './AboutPage.module.css';
+import { StorePhotoCarousel } from './StorePhotoCarousel';
 
 const contactsId = 'contacts';
 const interiorAlt =
@@ -109,12 +110,9 @@ export function AboutPage() {
           разговоры и тех, кто заглядывает просто поздороваться.
         </p>
         <figure className={styles.heroPhoto} data-motion-hero="image">
-          <div>
-            <img src={interior} alt={interiorAlt} fetchPriority="high" />
-            <p>Ваш маленький цветочный мир</p>
-          </div>
+          <StorePhotoCarousel />
           <figcaption className={styles.note}>
-            Интерьер — визуальная концепция
+            Иллюстративные изображения интерьеров
           </figcaption>
         </figure>
         <a

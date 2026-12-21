@@ -62,27 +62,6 @@
   grid-area: photo;
 }
 
-.heroPhoto div {
-  position: relative;
-}
-
-.heroPhoto img {
-  width: 100%;
-  aspect-ratio: 592 / 508;
-  object-fit: cover;
-}
-
-.heroPhoto div p {
-  position: absolute;
-  bottom: var(--space-5);
-  left: var(--space-5);
-  width: min(21.25rem, calc(100% - 3rem));
-  padding: 0.85rem 1rem;
-  background: var(--color-background);
-  font-size: 0.75rem;
-  text-transform: uppercase;
-}
-
 .heroPhoto figcaption {
   margin-top: 0.55rem;
   font-size: 0.625rem;
@@ -389,6 +368,12 @@
   font-size: 0.875rem;
 }
 
+@media (width > 62rem) {
+  .hero {
+    grid-template-columns: minmax(0, 680fr) minmax(0, 624fr);
+  }
+}
+
 @media (min-width: 45.01rem) and (max-width: 62rem) {
   .hero h1 {
     margin-block: 1.5rem 1.85rem;
@@ -436,15 +421,6 @@
 
   .heroIntro {
     font-size: 0.9375rem;
-  }
-
-  .heroPhoto img {
-    aspect-ratio: 342 / 322;
-    border-radius: var(--radius-control);
-  }
-
-  .heroPhoto div p {
-    display: none;
   }
 
   .heroPhoto figcaption {
