@@ -1,6 +1,7 @@
 import { priceFormat } from '../../entities/catalog/filterProducts';
 import type { Product } from '../../entities/catalog/model';
 import { Dialog } from './Dialog';
+import { ShareProduct } from './ShareProduct';
 import styles from './Catalog.module.css';
 
 export function ProductDetails({
@@ -83,6 +84,7 @@ export function ProductDetails({
           >
             Уточнить наличие у флориста <span aria-hidden="true">↗</span>
           </button>
+          <ShareProduct product={product} />
           {(flower || isDemo) && (
             <p className={styles.finePrint}>
               {flower && '* При правильном уходе. '}

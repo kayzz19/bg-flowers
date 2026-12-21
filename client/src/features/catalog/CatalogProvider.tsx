@@ -1,12 +1,14 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import type { CatalogApi } from '../../entities/catalog/api';
 import type { Product } from '../../entities/catalog/model';
 import { routes } from '../../shared/config/routes';
 import { StoreContacts } from '../../shared/ui/StoreContacts';
 import { CatalogContext, type CatalogState } from './catalogContext';
+import { CatalogStatus } from './CatalogStatus';
 import { Dialog } from './Dialog';
 import { ProductDetails } from './ProductDetails';
+import { productLinkParam } from './productLink';
 import styles from './Catalog.module.css';
 
 const storageKey = 'bogorodskie-flowers:favorites';
@@ -37,6 +39,8 @@ export function CatalogProvider({
   isDemo: boolean;
   children: ReactNode;
 }) {
+  const location = useLocation();
+  const navigate = useNavigate();
   const [state, setState] = useState<CatalogState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [favoriteIds, setFavoriteIds] = useState(() =>
@@ -47,6 +51,16 @@ export function CatalogProvider({
   );
   const [overlay, setOverlay] = useState<Overlay | null>(null);
   const [notice, setNotice] = useState<{ message: string; link?: boolean }>();
+  const linkedId = new URLSearchParams(location.search).get(productLinkParam);
+  const linkedProduct =
+    linkedId && state.status === 'ready'
+      ? state.products.find(({ id }) => id === linkedId)
+      : undefined;
+  const activeProduct = overlay
+    ? overlay.kind === 'product'
+      ? overlay.product
+      : undefined
+    : linkedProduct;
 
   useEffect(() => {
     const request = new AbortController();
@@ -104,6 +118,19 @@ export function CatalogProvider({
 
   const closeOverlay = () => setOverlay(null);
 
+  function closeProductLink() {
+    const search = new URLSearchParams(location.search);
+    search.delete(productLinkParam);
+    navigate(
+      {
+        pathname: location.pathname,
+        search: search.toString(),
+        hash: location.hash,
+      },
+      { replace: true, state: location.state },
+    );
+  }
+
   return (
     <CatalogContext.Provider
       value={{
@@ -132,13 +159,32 @@ export function CatalogProvider({
       }}
     >
       {children}
-      {overlay?.kind === 'product' && (
+      {activeProduct && (
         <ProductDetails
-          product={overlay.product}
+          key={activeProduct.id}
+          product={activeProduct}
           isDemo={isDemo}
-          onClose={closeOverlay}
-          onContact={() => setOverlay({ kind: 'contact' })}
+          onClose={overlay ? closeOverlay : closeProductLink}
+          onContact={() => {
+            if (!overlay) closeProductLink();
+            setOverlay({ kind: 'contact' });
+          }}
         />
+      )}
+      {!overlay && linkedId !== null && !linkedProduct && (
+        <Dialog
+          title={
+            state.status === 'ready' ? 'Товар не найден' : 'Товар по ссылке'
+          }
+          onClose={closeProductLink}
+          closeButton
+        >
+          {state.status === 'ready' ? (
+            <p>Проверьте ссылку или выберите другой товар в каталоге.</p>
+          ) : (
+            <CatalogStatus />
+          )}
+        </Dialog>
       )}
       {overlay?.kind === 'contact' && (
         <Dialog title="Выберите магазин" onClose={closeOverlay}>
