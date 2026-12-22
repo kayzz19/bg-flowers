@@ -1,7 +1,10 @@
+import { CatalogImage } from '../../shared/ui/CatalogImage';
 import { Link } from 'react-router';
 import heroImage from '../../assets/figma/hero.jpg';
 import { priceFormat } from '../../entities/catalog/filterProducts';
 import { useCatalog } from '../../features/catalog/catalogContext';
+import { usePromotions } from '../../entities/catalog/usePromotions';
+import { PromotionCard } from '../../features/catalog/PromotionCard';
 import { FlowerCatalog } from '../../features/catalog/FlowerCatalog';
 import { routes } from '../../shared/config/routes';
 import styles from './HomePage.module.css';
@@ -40,7 +43,7 @@ function WeeklyFlowers() {
               onClick={() => openProduct(product)}
             >
               {product.images[0] && (
-                <img
+                <CatalogImage
                   src={product.images[0].url}
                   alt={product.images[0].alt}
                   loading="lazy"
@@ -57,6 +60,31 @@ function WeeklyFlowers() {
             </button>
           ))}
         </div>
+      </div>
+    </section>
+  );
+}
+
+function Promotions() {
+  const { state, openProduct } = useCatalog();
+  const promotions = usePromotions();
+  if (!promotions.length) return null;
+
+  return (
+    <section
+      className={`container ${styles.promotions}`}
+      aria-labelledby="promotions-title"
+    >
+      <h2 id="promotions-title">Акции и предложения</h2>
+      <div className={styles.promotionGrid}>
+        {promotions.map((promotion) => (
+          <PromotionCard
+            key={promotion.id}
+            promotion={promotion}
+            products={state.status === 'ready' ? state.products : []}
+            onProduct={openProduct}
+          />
+        ))}
       </div>
     </section>
   );
@@ -134,6 +162,7 @@ export function HomePage() {
           Свежесть · Забота · Ваше настроение
         </p>
       </section>
+      <Promotions />
       <FlowerCatalog />
       <WeeklyFlowers />
       <section className={styles.florist} aria-labelledby="florist-title">

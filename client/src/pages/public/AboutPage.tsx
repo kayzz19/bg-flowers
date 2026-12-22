@@ -1,9 +1,17 @@
-import { useId, useState } from 'react';
+import { CatalogImage } from '../../shared/ui/CatalogImage';
+import {
+  isLocalMode,
+  isStaticDemo as isDemo,
+} from '../../shared/config/dataMode';
+import { subscribeToLocalData } from '../../shared/local/changes';
+import { useEffect, useId, useState } from 'react';
 import { Link } from 'react-router';
 import closeIcon from '../../assets/figma/close.svg';
-import gingerCat from '../../assets/figma/ginger-cat.jpg';
 import interior from '../../assets/figma/shop-interior.jpg';
-import tabbyCat from '../../assets/figma/tabby-cat.jpg';
+import { adoptionLabels, type Pet } from '../../entities/pets/model';
+import { petApi } from '../../entities/pets/api';
+import { PetDetails } from '../../entities/pets/ui/PetDetails';
+import { demoPetApi } from '../../mocks/pets';
 import { routes } from '../../shared/config/routes';
 import { Modal } from '../../shared/ui/Modal';
 import { StoreContacts } from '../../shared/ui/StoreContacts';
@@ -13,25 +21,11 @@ import { StorePhotoCarousel } from './StorePhotoCarousel';
 const contactsId = 'contacts';
 const interiorAlt =
   'Цветочный интерьер с большими окнами и деревянными полками';
-const cats = [
-  {
-    name: 'Полосатый сотрудник',
-    photo: tabbyCat,
-    alt: 'Полосатый кот у окна цветочного магазина',
-    description:
-      'Полосатый наблюдатель у окна. Ищет ли дом — уточните у волонтёров.',
-  },
-  {
-    name: 'Рыжий сотрудник',
-    photo: gingerCat,
-    alt: 'Рыжий кот на деревянном стуле среди цветов',
-    description:
-      'Рыжий ценитель уютных кресел. Статус и характер уточнит магазин.',
-  },
-];
 
-function CatsDialog({ onClose }: { onClose: () => void }) {
+function CatsDialog({ cats, onClose }: { cats: Pet[]; onClose: () => void }) {
   const titleId = useId();
+  const [selectedId, setSelectedId] = useState<string>();
+  const selected = cats.find((item) => item.id === selectedId);
 
   return (
     <Modal
@@ -45,25 +39,57 @@ function CatsDialog({ onClose }: { onClose: () => void }) {
         </button>
       </form>
       <p className={styles.eyebrow}>Маленькая команда большого сердца</p>
-      <h2 id={titleId}>У каждого должен быть дом.</h2>
-      <div className={styles.dialogGrid}>
-        {cats.map((cat) => (
-          <figure key={cat.name}>
-            <img className={styles.dialogPhoto} src={cat.photo} alt={cat.alt} />
-            <figcaption>
-              <h3>{cat.name}</h3>
-              <p>{cat.description}</p>
-            </figcaption>
-          </figure>
-        ))}
-        <div className={styles.adoption}>
-          <h3>Можно ли забрать котика домой?</h3>
-          <p>
-            Спросите сотрудника, кто сейчас ищет дом. Он поможет связаться с
-            волонтёрами. Характер и условия знакомства уточняются индивидуально.
-          </p>
+      <h2 id={titleId}>
+        {selected ? selected.name : 'У каждого должен быть дом.'}
+      </h2>
+      {selected ? (
+        <div className={styles.petDetails}>
+          <button
+            type="button"
+            className="button button--outline"
+            onClick={() => setSelectedId(undefined)}
+          >
+            К списку котиков
+          </button>
+          <PetDetails key={selected.id} pet={selected} />
         </div>
-      </div>
+      ) : (
+        <div className={styles.dialogGrid}>
+          {cats.map((cat) => (
+            <figure key={cat.id}>
+              {cat.images[0] && (
+                <CatalogImage
+                  className={styles.dialogPhoto}
+                  src={cat.images[0].url}
+                  alt={cat.images[0].alt}
+                />
+              )}
+              <figcaption>
+                <h3>{cat.name}</h3>
+                <p>{cat.description}</p>
+                {!isDemo && !cat.isIllustrative && (
+                  <p>{adoptionLabels[cat.adoptionStatus]}</p>
+                )}
+                <button
+                  type="button"
+                  className="button button--outline"
+                  onClick={() => setSelectedId(cat.id)}
+                >
+                  Познакомиться
+                </button>
+              </figcaption>
+            </figure>
+          ))}
+          <div className={styles.adoption}>
+            <h3>Можно ли забрать котика домой?</h3>
+            <p>
+              Спросите сотрудника, кто сейчас ищет дом. Он поможет связаться с
+              волонтёрами. Характер и условия знакомства уточняются
+              индивидуально.
+            </p>
+          </div>
+        </div>
+      )}
       <a
         className={`button ${styles.catsContact}`}
         href={`#${contactsId}`}
@@ -80,9 +106,12 @@ function CatsDialog({ onClose }: { onClose: () => void }) {
       >
         Узнать у магазина <span aria-hidden="true">↗</span>
       </a>
-      <p className={styles.note}>
-        Фотографии иллюстративные. Информацию о котиках уточняйте у волонтёров.
-      </p>
+      {(isDemo || cats.some((cat) => cat.isIllustrative)) && (
+        <p className={styles.note}>
+          Примерные карточки содержат иллюстрации. Информацию о котиках
+          уточняйте у волонтёров.
+        </p>
+      )}
       <p className={styles.adoptionSteps}>
         Знакомство → беседа с волонтёром → согласование переезда.
       </p>
@@ -92,6 +121,34 @@ function CatsDialog({ onClose }: { onClose: () => void }) {
 
 export function AboutPage() {
   const [catsOpen, setCatsOpen] = useState(false);
+  const [cats, setCats] = useState<Pet[]>([]);
+
+  useEffect(() => {
+    const api = isDemo ? demoPetApi : petApi;
+    let request: AbortController | undefined;
+    function load() {
+      request?.abort();
+      request = new AbortController();
+      const { signal } = request;
+      void api
+        .list(signal)
+        .then((pets) => {
+          if (!signal.aborted) {
+            setCats(pets);
+            if (!pets.length) setCatsOpen(false);
+          }
+        })
+        .catch(() => undefined);
+    }
+    load();
+    const unsubscribe = isLocalMode ? subscribeToLocalData(load) : undefined;
+    if (!isLocalMode) window.addEventListener('focus', load);
+    return () => {
+      request?.abort();
+      unsubscribe?.();
+      window.removeEventListener('focus', load);
+    };
+  }, []);
 
   return (
     <div className={styles.page}>
@@ -262,41 +319,52 @@ export function AboutPage() {
         </nav>
       </section>
 
-      <section className={styles.cats} aria-labelledby="cats-title">
-        <div className={`container ${styles.catsGrid}`}>
-          <p className={styles.eyebrow}>Ещё немного тепла</p>
-          <h2 id="cats-title" data-reveal>
-            Наши пушистые
-            <br /> сотрудники
-          </h2>
-          <figure data-reveal="image">
-            {cats.map((cat) => (
-              <img
-                key={cat.name}
-                src={cat.photo}
-                alt={cat.alt}
-                loading="lazy"
-              />
-            ))}
-            <figcaption className={styles.note}>
-              Под заботой волонтёров · иллюстрации
-            </figcaption>
-          </figure>
-          <p className={styles.catsIntro} data-reveal data-motion-index="1">
-            О котиках заботятся волонтёры. Некоторые ищут дом — спросите, кто
-            готов к знакомству.
-          </p>
-          <button
-            type="button"
-            className="button"
-            aria-haspopup="dialog"
-            onClick={() => setCatsOpen(true)}
-          >
-            Познакомиться с котиками <span aria-hidden="true">↗</span>
-          </button>
-        </div>
-      </section>
-      {catsOpen && <CatsDialog onClose={() => setCatsOpen(false)} />}
+      {cats.length > 0 && (
+        <section className={styles.cats} aria-labelledby="cats-title">
+          <div className={`container ${styles.catsGrid}`}>
+            <p className={styles.eyebrow}>Ещё немного тепла</p>
+            <h2 id="cats-title" data-reveal>
+              Наши пушистые
+              <br /> сотрудники
+            </h2>
+            <figure data-reveal="image">
+              {cats
+                .slice(0, 2)
+                .map(
+                  (cat) =>
+                    cat.images[0] && (
+                      <CatalogImage
+                        key={cat.id}
+                        src={cat.images[0].url}
+                        alt={cat.images[0].alt}
+                        loading="lazy"
+                      />
+                    ),
+                )}
+              {(isDemo || cats.some((cat) => cat.isIllustrative)) && (
+                <figcaption className={styles.note}>
+                  Под заботой волонтёров · иллюстрации
+                </figcaption>
+              )}
+            </figure>
+            <p className={styles.catsIntro} data-reveal data-motion-index="1">
+              О котиках заботятся волонтёры. Некоторые ищут дом — спросите, кто
+              готов к знакомству.
+            </p>
+            <button
+              type="button"
+              className="button"
+              aria-haspopup="dialog"
+              onClick={() => setCatsOpen(true)}
+            >
+              Познакомиться с котиками <span aria-hidden="true">↗</span>
+            </button>
+          </div>
+        </section>
+      )}
+      {catsOpen && (
+        <CatsDialog cats={cats} onClose={() => setCatsOpen(false)} />
+      )}
     </div>
   );
 }

@@ -7,6 +7,7 @@ export interface ProductImage {
 }
 
 interface ProductBase {
+  isIllustrative?: boolean;
   id: string;
   name: string;
   description: string;

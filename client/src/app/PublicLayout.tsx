@@ -1,3 +1,4 @@
+import { isStaticDemo } from '../shared/config/dataMode';
 import { useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigationType } from 'react-router';
 import { catalogApi } from '../entities/catalog/api';
@@ -38,10 +39,11 @@ export function PublicLayout() {
     }
   }, [navigationType, pathname]);
 
-  const isDemo = !import.meta.env.VITE_API_URL;
-
   return (
-    <CatalogProvider api={isDemo ? demoCatalogApi : catalogApi} isDemo={isDemo}>
+    <CatalogProvider
+      api={isStaticDemo ? demoCatalogApi : catalogApi}
+      isDemo={isStaticDemo}
+    >
       <div className="site-layout">
         <a className="skip-link" href="#main-content" ref={skipLink}>
           К основному содержимому

@@ -757,3 +757,57 @@
     scale: 1.18;
   }
 }
+
+.detailGallery {
+  align-self: start;
+  min-width: 0;
+}
+
+.detailGallery .detailImage {
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.detailGalleryControls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+}
+
+.promotionCard {
+  display: grid;
+  gap: var(--space-3);
+  overflow-wrap: anywhere;
+  border-radius: var(--radius-control);
+  background: var(--color-neutral);
+}
+
+.promotionCard img {
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+}
+
+.promotionCard > div {
+  padding: var(--space-4);
+}
+
+.promotionCard h3 {
+  margin: 0 0 var(--space-2);
+  font: 500 1.8rem / 1.15 var(--font-display);
+}
+
+.promotionCard > div > p {
+  white-space: pre-line;
+}
+
+.promotionCard ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}

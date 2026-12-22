@@ -1,3 +1,4 @@
+import { CatalogImage } from '../../shared/ui/CatalogImage';
 import { useRef, useState } from 'react';
 import cover from '../../assets/figma/warm-bouquet.jpg';
 import {
@@ -57,7 +58,25 @@ const pickerOptions = [
 
 function BouquetPicker({ products }: { products: Bouquet[] }) {
   const { openProduct, openContact } = useCatalog();
-  const [results, setResults] = useState<Bouquet[]>();
+  const [selection, setSelection] = useState<FormData>();
+  const budget = budgets.find(
+    ({ label }) => label === selection?.get('budget'),
+  );
+  const occasion = selection?.get('occasion');
+  const qualities = [selection?.get('palette'), selection?.get('style')];
+  const results =
+    selection &&
+    products.filter(
+      (product) =>
+        (!occasion ||
+          occasion === 'Другой повод' ||
+          product.occasions?.includes(String(occasion))) &&
+        (!budget?.min || product.price >= budget.min) &&
+        (!budget?.max || product.price <= budget.max) &&
+        qualities.every(
+          (value) => !value || product.tags.includes(String(value)),
+        ),
+    );
 
   return (
     <section className={styles.picker} aria-labelledby="picker-heading">
@@ -69,28 +88,10 @@ function BouquetPicker({ products }: { products: Bouquet[] }) {
         <form
           className={styles.pickerForm}
           data-reveal
-          onReset={() => setResults(undefined)}
+          onReset={() => setSelection(undefined)}
           onSubmit={(event) => {
             event.preventDefault();
-            const values = new FormData(event.currentTarget);
-            const budget = budgets.find(
-              ({ label }) => label === values.get('budget'),
-            );
-            const occasion = values.get('occasion');
-            const qualities = [values.get('palette'), values.get('style')];
-            setResults(
-              products.filter(
-                (product) =>
-                  (!occasion ||
-                    occasion === 'Другой повод' ||
-                    product.occasions?.includes(String(occasion))) &&
-                  (!budget?.min || product.price >= budget.min) &&
-                  (!budget?.max || product.price <= budget.max) &&
-                  qualities.every(
-                    (value) => !value || product.tags.includes(String(value)),
-                  ),
-              ),
-            );
+            setSelection(new FormData(event.currentTarget));
           }}
         >
           {pickerOptions.map(({ name, label, options }) => (
@@ -134,7 +135,7 @@ function BouquetPicker({ products }: { products: Bouquet[] }) {
               {results.map((product) => (
                 <article key={product.id} data-reveal>
                   {product.images[0] && (
-                    <img
+                    <CatalogImage
                       src={product.images[0].url}
                       alt={product.images[0].alt}
                       loading="lazy"

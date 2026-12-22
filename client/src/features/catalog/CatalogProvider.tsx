@@ -1,3 +1,5 @@
+import { isLocalMode } from '../../shared/config/dataMode';
+import { subscribeToLocalData } from '../../shared/local/changes';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import type { CatalogApi } from '../../entities/catalog/api';
@@ -58,30 +60,68 @@ export function CatalogProvider({
       : undefined;
   const activeProduct = overlay
     ? overlay.kind === 'product'
-      ? overlay.product
+      ? state.status === 'ready'
+        ? state.products.find(({ id }) => id === overlay.product.id)
+        : overlay.product
       : undefined
     : linkedProduct;
 
   useEffect(() => {
-    const request = new AbortController();
-    const { signal } = request;
+    let request: AbortController | undefined;
 
-    Promise.all([api.listProducts({}, signal), api.listCategories(signal)])
-      .then(([products, categories]) => {
-        if (!signal.aborted) {
-          setState({
-            status: 'ready',
-            products: products.filter(({ status }) => status !== 'hidden'),
-            categories,
-          });
-        }
-      })
-      .catch(() => {
-        if (!signal.aborted) setState({ status: 'error' });
-      });
+    function load() {
+      request?.abort();
+      request = new AbortController();
+      const { signal } = request;
 
-    return () => request.abort();
-  }, [api, attempt]);
+      Promise.all([api.listProducts({}, signal), api.listCategories(signal)])
+        .then(([products, categories]) => {
+          if (!signal.aborted) {
+            setState({
+              status: 'ready',
+              products: products.filter(({ status }) => status !== 'hidden'),
+              categories,
+            });
+            setOverlay((current) =>
+              current?.kind === 'product' &&
+              !products.some(
+                ({ id, status }) =>
+                  id === current.product.id && status !== 'hidden',
+              )
+                ? null
+                : current,
+            );
+          }
+        })
+        .catch(() => {
+          if (!signal.aborted) {
+            setState((current) =>
+              current.status === 'ready' ? current : { status: 'error' },
+            );
+          }
+        });
+    }
+
+    load();
+    if (isDemo) return () => request?.abort();
+    if (isLocalMode) {
+      const unsubscribe = subscribeToLocalData(load);
+      return () => {
+        request?.abort();
+        unsubscribe();
+      };
+    }
+
+    window.addEventListener('focus', load);
+    const timer = window.setInterval(() => {
+      if (!document.hidden) load();
+    }, 60_000);
+    return () => {
+      request?.abort();
+      window.removeEventListener('focus', load);
+      window.clearInterval(timer);
+    };
+  }, [api, attempt, isDemo]);
 
   useEffect(() => {
     try {
@@ -163,7 +203,7 @@ export function CatalogProvider({
         <ProductDetails
           key={activeProduct.id}
           product={activeProduct}
-          isDemo={isDemo}
+          isDemo={isDemo || Boolean(activeProduct.isIllustrative)}
           onClose={overlay ? closeOverlay : closeProductLink}
           onContact={() => {
             if (!overlay) closeProductLink();

@@ -1,3 +1,5 @@
+import { CatalogImage } from '../../shared/ui/CatalogImage';
+import { useState } from 'react';
 import { priceFormat } from '../../entities/catalog/filterProducts';
 import type { Product } from '../../entities/catalog/model';
 import { Dialog } from './Dialog';
@@ -13,9 +15,10 @@ export function ProductDetails({
   product: Product;
   isDemo: boolean;
   onClose: () => void;
-  onContact: () => void;
+  onContact?: () => void;
 }) {
-  const photo = product.images[0];
+  const [photoIndex, setPhotoIndex] = useState(0);
+  const photo = product.images[photoIndex] ?? product.images[0];
   const flower = product.kind === 'flower' ? product : undefined;
   const care = flower?.careRecommendations ?? [];
   const hasDemoSummary = isDemo && care.length > 2;
@@ -25,9 +28,53 @@ export function ProductDetails({
   return (
     <Dialog title={product.name} onClose={onClose} product closeButton>
       <div className={styles.detailLayout}>
-        {photo && (
-          <img className={styles.detailImage} src={photo.url} alt={photo.alt} />
-        )}
+        {photo &&
+          (product.images.length === 1 ? (
+            <CatalogImage
+              className={styles.detailImage}
+              src={photo.url}
+              alt={photo.alt}
+            />
+          ) : (
+            <div className={styles.detailGallery}>
+              <CatalogImage
+                className={styles.detailImage}
+                src={photo.url}
+                alt={photo.alt}
+              />
+              <div className={styles.detailGalleryControls}>
+                <button
+                  type="button"
+                  className="button button--outline"
+                  aria-label="Предыдущая фотография"
+                  onClick={() =>
+                    setPhotoIndex(
+                      (index) =>
+                        (index + product.images.length - 1) %
+                        product.images.length,
+                    )
+                  }
+                >
+                  ←
+                </button>
+                <span role="status">
+                  {photoIndex + 1} / {product.images.length}
+                </span>
+                <button
+                  type="button"
+                  className="button button--outline"
+                  aria-label="Следующая фотография"
+                  onClick={() =>
+                    setPhotoIndex(
+                      (index) => (index + 1) % product.images.length,
+                    )
+                  }
+                >
+                  →
+                </button>
+              </div>
+            </div>
+          ))}
         <div className={styles.detailCopy}>
           <p className={styles.eyebrow}>
             {flower ? 'Каталог / Цветы поштучно' : 'Букеты и композиции'}
@@ -77,14 +124,18 @@ export function ProductDetails({
               </ul>
             </div>
           )}
-          <button
-            className="button button--accent"
-            type="button"
-            onClick={onContact}
-          >
-            Уточнить наличие у флориста <span aria-hidden="true">↗</span>
-          </button>
-          <ShareProduct product={product} />
+          {onContact && (
+            <>
+              <button
+                className="button button--accent"
+                type="button"
+                onClick={onContact}
+              >
+                Уточнить наличие у флориста <span aria-hidden="true">↗</span>
+              </button>
+              <ShareProduct product={product} />
+            </>
+          )}
           {(flower || isDemo) && (
             <p className={styles.finePrint}>
               {flower && '* При правильном уходе. '}

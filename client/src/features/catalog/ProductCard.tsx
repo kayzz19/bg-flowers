@@ -1,3 +1,4 @@
+import { CatalogImage } from '../../shared/ui/CatalogImage';
 import favoriteIcon from '../../assets/figma/favorite.svg';
 import { priceFormat } from '../../entities/catalog/filterProducts';
 import type { Product } from '../../entities/catalog/model';
@@ -35,7 +36,7 @@ export function ProductCard({
           tabIndex={-1}
         >
           {photo && (
-            <img
+            <CatalogImage
               className={styles.cardImage}
               src={photo.url}
               alt={photo.alt}
@@ -66,9 +67,12 @@ export function ProductCard({
       <p className={styles.price}>
         {priceFormat.format(product.price)}
         {flower && <span>/ стебель</span>}
+        {product.isIllustrative && <span>пример</span>}
       </p>
       {(product.status === 'unavailable' ||
-        (!isDemo && product.status === 'available')) && (
+        (!isDemo &&
+          !product.isIllustrative &&
+          product.status === 'available')) && (
         <p className={styles.stock}>
           {product.status === 'unavailable' ? 'Сейчас недоступен' : 'В наличии'}
         </p>

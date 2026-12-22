@@ -326,3 +326,18 @@
     transform: translateY(1.25%) scale(1.035);
   }
 }
+
+.promotions {
+  padding-block: var(--space-7);
+}
+
+.promotions h2 {
+  margin-bottom: var(--space-5);
+  font-size: clamp(2.2rem, 5vw, 3.75rem);
+}
+
+.promotionGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--space-4);
+}

@@ -1,3 +1,4 @@
+import { CatalogImage } from '../../shared/ui/CatalogImage';
 import {
   useEffect,
   useId,
@@ -44,7 +45,7 @@ function readHistory(): string[] {
 }
 
 function productPrice(product: Product, isDemo: boolean) {
-  return `${priceFormat.format(product.price)}${product.kind === 'flower' ? ' / стебель' : ''}${isDemo ? ' (пример)' : ''}`;
+  return `${priceFormat.format(product.price)}${product.kind === 'flower' ? ' / стебель' : ''}${isDemo || product.isIllustrative ? ' (пример)' : ''}`;
 }
 
 function ProductPreview({
@@ -57,7 +58,7 @@ function ProductPreview({
   const image = product.images[0];
   return (
     <span className={styles.productPreview}>
-      {image && <img src={image.url} alt="" loading="lazy" />}
+      {image && <CatalogImage src={image.url} alt="" loading="lazy" />}
       <span>
         <span className={styles.previewName}>{product.name}</span>
         <span className={styles.previewPrice}>

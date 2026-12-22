@@ -1,5 +1,8 @@
-import { Route, Routes } from 'react-router';
-import { AdminPage } from '../pages/admin/AdminPage';
+import {
+  createBrowserRouter,
+  createRoutesFromElements,
+  Route,
+} from 'react-router';
 import { AboutPage } from '../pages/public/AboutPage';
 import { FavoritesPage, SearchPage } from '../pages/public/AssortmentPage';
 import { BouquetsPage } from '../pages/public/BouquetsPage';
@@ -8,9 +11,9 @@ import { InformationPage, NotFoundPage } from '../pages/public/InformationPage';
 import { routes } from '../shared/config/routes';
 import { PublicLayout } from './PublicLayout';
 
-export function App() {
-  return (
-    <Routes>
+export const router = createBrowserRouter(
+  createRoutesFromElements(
+    <>
       <Route element={<PublicLayout />}>
         <Route index element={<HomePage />} />
         <Route path={routes.bouquets} element={<BouquetsPage />} />
@@ -32,12 +35,17 @@ export function App() {
         />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
-      <Route path={routes.admin}>
-        <Route index element={<AdminPage />} />
-        <Route path="login" element={<AdminPage />} />
-        <Route path="products" element={<AdminPage />} />
-        <Route path="promotions" element={<AdminPage />} />
-      </Route>
-    </Routes>
-  );
-}
+      <Route
+        path={`${routes.admin}/*`}
+        hydrateFallbackElement={
+          <main className="container" role="status">
+            Загружаем панель…
+          </main>
+        }
+        lazy={async () => ({
+          Component: (await import('../pages/admin/AdminPage')).AdminPage,
+        })}
+      />
+    </>,
+  ),
+);

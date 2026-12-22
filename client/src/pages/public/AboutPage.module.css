@@ -568,3 +568,19 @@
     margin-top: 1.25rem;
   }
 }
+
+.dialogGrid figcaption button {
+  margin-top: var(--space-3);
+}
+
+.petDetails {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+}
+
+.petDetails img {
+  width: min(100%, 28rem);
+  max-height: 48vh;
+  object-fit: contain;
+}
