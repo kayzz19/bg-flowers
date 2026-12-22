@@ -69,20 +69,27 @@ jobs:
         if: matrix.component == 'frontend'
         shell: bash
         run: |
-          docker run -d --name flowers-frontend-ci -p 127.0.0.1:18080:80 "$LOCAL_IMAGE"
-          trap 'docker rm -f flowers-frontend-ci >/dev/null' EXIT
-          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS             http://127.0.0.1:18080/admin/login -o /tmp/flowers-admin.html
+          docker run -d --name flowers-frontend-ci "$LOCAL_IMAGE"
+          trap 'status=$?; if [[ $status != 0 ]]; then docker logs flowers-frontend-ci; fi; docker rm -f flowers-frontend-ci >/dev/null; exit "$status"' EXIT
+          for attempt in {1..20}; do
+            if docker exec flowers-frontend-ci wget -qO- http://127.0.0.1/admin/login > /tmp/flowers-admin.html; then
+              break
+            fi
+            sleep 1
+          done
           grep -F '<div id="root"></div>' /tmp/flowers-admin.html
-          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18080/api/products)" = 404
+          api_status="$(docker exec flowers-frontend-ci wget -SO /dev/null http://127.0.0.1/api/products 2>&1 || true)"
+          grep -F 'HTTP/1.1 404' <<< "$api_status"
 
       - name: Check backend migrations and HTTP startup
         if: matrix.component == 'backend'
         shell: bash
         run: |
           docker network create flowers-ci
-          trap 'docker rm -f flowers-backend-ci flowers-db-ci >/dev/null 2>&1 || true; docker network rm flowers-ci >/dev/null' EXIT
+          trap 'status=$?; if [[ $status != 0 ]]; then docker logs flowers-backend-ci || true; docker logs flowers-db-ci || true; fi; docker rm -f flowers-backend-ci flowers-db-ci >/dev/null 2>&1 || true; docker network rm flowers-ci >/dev/null; exit "$status"' EXIT
           export POSTGRES_PASSWORD="$(openssl rand -hex 24)"
-          docker run -d --network flowers-ci --name flowers-db-ci             -e POSTGRES_PASSWORD -e POSTGRES_USER=flowers -e POSTGRES_DB=flowers postgres:16
+          docker run -d --network flowers-ci --name flowers-db-ci \
+            -e POSTGRES_PASSWORD -e POSTGRES_USER=flowers -e POSTGRES_DB=flowers postgres:16
           for attempt in {1..30}; do
             if docker exec flowers-db-ci pg_isready -h 127.0.0.1 -U flowers -d flowers; then
               break
@@ -92,10 +99,26 @@ jobs:
           docker exec flowers-db-ci pg_isready -h 127.0.0.1 -U flowers -d flowers
           export DATABASE_URL="postgresql://flowers:${POSTGRES_PASSWORD}@flowers-db-ci:5432/flowers"
           docker run --rm --network flowers-ci -e DATABASE_URL "$LOCAL_IMAGE" npm run db:migrate
-          docker run -d --name flowers-backend-ci --network flowers-ci -p 127.0.0.1:13000:3000             -e DATABASE_URL -e SITE_ORIGIN=https://flowers.example "$LOCAL_IMAGE"
-          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS             http://127.0.0.1:13000/api/products -o /tmp/flowers-products.json
-          test "$(cat /tmp/flowers-products.json)" = '[]'
-          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:13000/api/auth/me)" = 401
+          docker run -d --name flowers-backend-ci --network flowers-ci \
+            -e DATABASE_URL -e SITE_ORIGIN=https://flowers.example "$LOCAL_IMAGE"
+          check_backend() {
+            docker exec flowers-backend-ci node --input-type=module -e '
+              const origin = "http://127.0.0.1:3000";
+              const products = await fetch(origin + "/api/products");
+              if (!products.ok || JSON.stringify(await products.json()) !== "[]") {
+                throw new Error("Expected an empty catalog in the fresh database");
+              }
+              const session = await fetch(origin + "/api/auth/me");
+              if (session.status !== 401) throw new Error("Expected HTTP 401 without a session");
+            '
+          }
+          for attempt in {1..20}; do
+            if check_backend 2>/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          check_backend
 
       - name: Log in to GitHub Container Registry
         if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev'))
