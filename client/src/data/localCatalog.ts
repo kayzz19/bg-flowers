@@ -7,6 +7,7 @@ import type {
   ProductImage,
   Promotion,
 } from '../entities/catalog/model';
+import { starterCategories } from '../entities/catalog/options';
 import { promotionStatus } from '../entities/catalog/promotionStatus';
 import type { Pet } from '../entities/pets/model';
 import { demoCatalogApi } from '../mocks/catalog';
@@ -22,6 +23,7 @@ import {
 } from '../shared/local/database';
 
 interface Catalog {
+  starterCategoriesAdded?: true;
   products: Product[];
   categories: Category[];
   promotions: Promotion[];
@@ -45,8 +47,7 @@ async function seedCatalog() {
   const done = transactionComplete(transaction);
   const request = store.get(catalogKey);
   request.onsuccess = () => {
-    if (request.result !== undefined) return;
-    const seed: Catalog = {
+    const catalog: Catalog = request.result ?? {
       products: products.map((product) => ({
         ...product,
         isIllustrative: true,
@@ -55,7 +56,27 @@ async function seedCatalog() {
       promotions: [],
       pets: pets.map((pet) => ({ ...pet, isIllustrative: true })),
     };
-    store.add(seed, catalogKey);
+    if (catalog.starterCategoriesAdded) return;
+
+    const existing = new Set(
+      catalog.categories.map(
+        ({ kind, name }) => `${kind}:${name.trim().toLocaleLowerCase('ru')}`,
+      ),
+    );
+    const ids = new Set(catalog.categories.map(({ id }) => id));
+    const additions = starterCategories.filter(
+      ({ id, kind, name }) =>
+        !ids.has(id) &&
+        !existing.has(`${kind}:${name.toLocaleLowerCase('ru')}`),
+    );
+    store.put(
+      {
+        ...catalog,
+        categories: [...catalog.categories, ...additions],
+        starterCategoriesAdded: true,
+      },
+      catalogKey,
+    );
   };
   await done;
 }

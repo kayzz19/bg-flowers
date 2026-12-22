@@ -252,3 +252,89 @@
   background: var(--color-sage);
   font-size: 0.75rem;
 }
+
+.editorWizard {
+  padding: clamp(0.75rem, 3vw, 1.5rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-background);
+}
+
+.wizardHeader,
+.wizardPreview {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-3);
+}
+
+.wizardHeader > p {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.wizardProgress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wizardProgress li {
+  border-radius: var(--radius-control);
+  background: var(--color-neutral);
+  font-size: 0.8125rem;
+}
+
+.wizardProgress :is(button, span) {
+  display: flex;
+  min-height: 2rem;
+  align-items: center;
+  padding: var(--space-1) var(--space-2);
+}
+
+.wizardProgress button {
+  border: 0;
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.wizardProgress [aria-current='step'] {
+  background: var(--color-brand);
+  color: var(--color-inverse);
+}
+
+.wizardStepTitle {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.wizardActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.productPreviewCard {
+  width: min(100%, 22rem);
+}
+
+.promotionPreviewCard {
+  width: min(100%, 38rem);
+}
+
+.wizardPreview img {
+  max-width: 100%;
+}
+
+@media (max-width: 36rem) {
+  .wizardProgress {
+    display: none;
+  }
+}

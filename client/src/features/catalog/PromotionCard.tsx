@@ -40,14 +40,15 @@ export function PromotionCard({
             До {endFormatter.format(new Date(promotion.endsAt))} мск
           </p>
         )}
-        {onProduct && related.length > 0 && (
+        {related.length > 0 && (
           <ul>
             {related.map((product) => (
               <li key={product.id}>
                 <button
                   type="button"
                   className="button button--outline"
-                  onClick={() => onProduct(product)}
+                  disabled={!onProduct}
+                  onClick={() => onProduct?.(product)}
                 >
                   {product.name}
                 </button>

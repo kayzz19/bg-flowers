@@ -1,3 +1,4 @@
+import { starterCategoryIds } from '../../entities/catalog/options';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import searchIcon from '../../assets/figma/search.svg';
@@ -109,8 +110,13 @@ function FlowerFilters({
     ...filters,
     kind: 'flower',
   });
-  const types = categories.filter(({ kind }) => kind === 'flower');
   const flowers = products.filter((product) => product.kind === 'flower');
+  const types = categories.filter(
+    ({ id, kind }) =>
+      kind === 'flower' &&
+      (!starterCategoryIds.has(id) ||
+        flowers.some((flower) => flower.categoryId === id)),
+  );
   const colors = [...new Set(flowers.flatMap((flower) => flower.colors))];
   const seasons = [...new Set(flowers.flatMap((flower) => flower.seasons))];
 

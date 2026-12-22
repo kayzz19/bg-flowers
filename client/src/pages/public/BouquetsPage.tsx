@@ -10,6 +10,11 @@ import type {
   Category,
   ProductQuery,
 } from '../../entities/catalog/model';
+import {
+  bouquetOptions,
+  catalogSeasons,
+  starterCategoryIds,
+} from '../../entities/catalog/options';
 import { useCatalog } from '../../features/catalog/catalogContext';
 import { CatalogStatus } from '../../features/catalog/CatalogStatus';
 import { ProductCard } from '../../features/catalog/ProductCard';
@@ -22,8 +27,6 @@ const budgets = [
   { label: '5 000–7 000 ₽', min: 5000, max: 7000 },
   { label: 'От 7 000 ₽', min: 7000 },
 ];
-
-const seasonLabels = ['Весна', 'Лето', 'Осень', 'Зима', 'Круглый год'];
 
 const pickerOptions = [
   {
@@ -55,6 +58,27 @@ const pickerOptions = [
     options: ['Нежный', 'Лаконичный', 'Садовый'],
   },
 ];
+
+function visiblePickerOptions(
+  name: string,
+  defaults: string[],
+  products: Bouquet[],
+) {
+  if (name !== 'occasion' && name !== 'palette' && name !== 'style')
+    return defaults;
+  return [
+    ...defaults,
+    ...bouquetOptions[name].filter(
+      (option) =>
+        !defaults.includes(option) &&
+        products.some((product) =>
+          (name === 'occasion' ? product.occasions : product.tags)?.includes(
+            option,
+          ),
+        ),
+    ),
+  ];
+}
 
 function BouquetPicker({ products }: { products: Bouquet[] }) {
   const { openProduct, openContact } = useCatalog();
@@ -98,7 +122,7 @@ function BouquetPicker({ products }: { products: Bouquet[] }) {
             <fieldset key={name}>
               <legend>{label}</legend>
               <div>
-                {options.map((option) => (
+                {visiblePickerOptions(name, options, products).map((option) => (
                   <label key={option}>
                     <input type="radio" name={name} value={option} />
                     <span>{option}</span>
@@ -186,7 +210,7 @@ function BouquetCatalog({
     sort,
   });
   const colors = [...new Set(products.flatMap(({ colors }) => colors))];
-  const seasons = seasonLabels.filter((label) =>
+  const seasons = catalogSeasons.filter((label) =>
     products.some(({ tags }) => tags.includes(label)),
   );
   const hasFilters = Boolean(category || palette || season || price || sort);
@@ -212,18 +236,23 @@ function BouquetCatalog({
           <p>Выберите настроение, а не только цветы</p>
         </div>
         <div className={styles.chips}>
-          {[{ id: '', name: 'Все букеты' }, ...categories].map(
-            ({ id, name }) => (
-              <button
-                type="button"
-                key={id}
-                aria-pressed={category === id}
-                onClick={() => setCategory(id)}
-              >
-                {name}
-              </button>
+          {[
+            { id: '', name: 'Все букеты' },
+            ...categories.filter(
+              ({ id }) =>
+                !starterCategoryIds.has(id) ||
+                products.some(({ categoryId }) => categoryId === id),
             ),
-          )}
+          ].map(({ id, name }) => (
+            <button
+              type="button"
+              key={id}
+              aria-pressed={category === id}
+              onClick={() => setCategory(id)}
+            >
+              {name}
+            </button>
+          ))}
         </div>
         <div className={styles.filters}>
           <select

@@ -1,9 +1,11 @@
 import { useLocalDataRevision } from '../../shared/local/changes';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useId, useEffect, useRef, useState } from 'react';
 import { adminCategoriesApi } from '../../entities/catalog/adminCategoriesApi';
 import type { Category, ProductKind } from '../../entities/catalog/model';
+import { starterCategories } from '../../entities/catalog/options';
 import { ApiError } from '../../shared/api/http';
 import { Modal } from '../../shared/ui/Modal';
+import { EditorWizard } from './EditorWizard';
 import { useDraftWarning } from './useDraftWarning';
 import styles from './AdminPage.module.css';
 
@@ -17,6 +19,7 @@ export function AdminCategories({
 }: {
   onSessionEnd: () => void;
 }) {
+  const categorySuggestionsId = useId();
   const [state, setState] = useState<ListState>({ status: 'loading' });
   const [retry, setRetry] = useState(0);
   const [query, setQuery] = useState('');
@@ -91,21 +94,14 @@ export function AdminCategories({
     );
   }
 
-  async function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function save(input: Omit<Category, 'id'>) {
     if (!editor || saving.current) return;
-    const name = editor.name.trim();
-    if (!name) {
-      setError('Введите название категории.');
-      return;
-    }
 
     saving.current = true;
     setBusy(true);
     setError('');
     setMessage('');
     try {
-      const input = { name, kind: editor.kind };
       const saved = await (editor.id
         ? adminCategoriesApi.update(editor.id, input)
         : adminCategoriesApi.create(input));
@@ -214,52 +210,81 @@ export function AdminCategories({
         </p>
       )}
       {editor && (
-        <form className={styles.form} onSubmit={(event) => void save(event)}>
-          <h2>{editor.id ? 'Редактировать категорию' : 'Новая категория'}</h2>
-          <label>
-            Название
-            <input
-              name="name"
-              autoFocus
-              maxLength={100}
-              required
-              value={editor.name}
-              disabled={busy}
-              onChange={(event) =>
-                setEditor({ ...editor, name: event.target.value })
-              }
-            />
-          </label>
-          <label>
-            Раздел
-            <select
-              value={editor.kind}
-              disabled={busy}
-              onChange={(event) =>
-                setEditor({
-                  ...editor,
-                  kind: event.target.value === 'bouquet' ? 'bouquet' : 'flower',
-                })
-              }
-            >
-              <option value="flower">{kinds.flower}</option>
-              <option value="bouquet">{kinds.bouquet}</option>
-            </select>
-          </label>
-          <div className={styles.actions}>
-            <button type="submit" className="button" disabled={busy}>
-              {busy ? 'Сохраняем…' : 'Сохранить'}
-            </button>
-            <button
-              type="button"
-              className="button button--outline"
-              disabled={busy}
-              onClick={() => openEditor()}
-            >
-              Отмена
-            </button>
-          </div>
-        </form>
+        <EditorWizard
+          key={editor.id ?? 'new'}
+          title={editor.id ? 'Редактировать категорию' : 'Новая категория'}
+          busy={busy}
+          saveLabel="Сохранить категорию"
+          onCancel={() => openEditor()}
+          onSave={(input) => void save(input)}
+          createDraft={() => ({
+            value: { name: editor.name.trim(), kind: editor.kind },
+          })}
+          preview={(category) => (
+            <div>
+              <strong>{category.name}</strong>
+              <p>{kinds[category.kind]}</p>
+            </div>
+          )}
+          steps={[
+            {
+              title: 'Основное',
+              content: (
+                <fieldset className={styles.fields} aria-label="Основное">
+                  <label>
+                    Название
+                    <input
+                      name="name"
+                      list={categorySuggestionsId}
+                      maxLength={100}
+                      required
+                      value={editor.name}
+                      disabled={busy}
+                      onChange={(event) =>
+                        setEditor({ ...editor, name: event.target.value })
+                      }
+                    />
+                  </label>
+                  <datalist id={categorySuggestionsId}>
+                    {starterCategories
+                      .filter(
+                        (option) =>
+                          option.kind === editor.kind &&
+                          !items.some(
+                            (item) =>
+                              item.kind === option.kind &&
+                              item.name.toLocaleLowerCase('ru') ===
+                                option.name.toLocaleLowerCase('ru'),
+                          ),
+                      )
+                      .map(({ id, name }) => (
+                        <option key={id} value={name} />
+                      ))}
+                  </datalist>
+                  <label>
+                    Раздел
+                    <select
+                      value={editor.kind}
+                      disabled={busy}
+                      onChange={(event) =>
+                        setEditor({
+                          ...editor,
+                          kind:
+                            event.target.value === 'bouquet'
+                              ? 'bouquet'
+                              : 'flower',
+                        })
+                      }
+                    >
+                      <option value="flower">{kinds.flower}</option>
+                      <option value="bouquet">{kinds.bouquet}</option>
+                    </select>
+                  </label>
+                </fieldset>
+              ),
+            },
+          ]}
+        />
       )}
       {filtered.length ? (
         <ul className={styles.categoryList}>

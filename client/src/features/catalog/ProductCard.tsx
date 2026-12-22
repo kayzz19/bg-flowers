@@ -5,17 +5,41 @@ import type { Product } from '../../entities/catalog/model';
 import { useCatalog } from './catalogContext';
 import styles from './Catalog.module.css';
 
-export function ProductCard({
-  product,
-  compact = false,
-  bouquet = false,
-}: {
+type ProductCardProps = {
   product: Product;
   compact?: boolean;
   bouquet?: boolean;
-}) {
+};
+
+export function ProductCard(props: ProductCardProps) {
   const { openProduct, favoriteIds, toggleFavorite, isDemo } = useCatalog();
-  const favorite = favoriteIds.includes(product.id);
+  const { product } = props;
+
+  return (
+    <ProductCardView
+      {...props}
+      favorite={favoriteIds.includes(product.id)}
+      isDemo={isDemo}
+      onOpen={() => openProduct(product)}
+      onFavorite={() => toggleFavorite(product)}
+    />
+  );
+}
+
+export function ProductCardView({
+  product,
+  compact = false,
+  bouquet = false,
+  favorite = false,
+  isDemo = false,
+  onOpen,
+  onFavorite,
+}: ProductCardProps & {
+  favorite?: boolean;
+  isDemo?: boolean;
+  onOpen: () => void;
+  onFavorite?: () => void;
+}) {
   const photo = product.images[0];
   const flower = product.kind === 'flower' ? product : undefined;
   const care = flower?.careRecommendations?.slice(0, 2);
@@ -32,7 +56,7 @@ export function ProductCard({
           type="button"
           className={styles.photoButton}
           aria-label={`Подробнее: ${product.name}`}
-          onClick={() => openProduct(product)}
+          onClick={onOpen}
           tabIndex={-1}
         >
           {photo && (
@@ -49,7 +73,8 @@ export function ProductCard({
           className={styles.favorite}
           aria-label={`${favorite ? 'Убрать из избранного' : 'В избранное'}: ${product.name}`}
           aria-pressed={favorite}
-          onClick={() => toggleFavorite(product)}
+          onClick={onFavorite}
+          disabled={!onFavorite}
         >
           <img src={favoriteIcon} alt="" />
         </button>
@@ -111,7 +136,7 @@ export function ProductCard({
               : styles.details
         }
         aria-label={`Подробнее: ${product.name}`}
-        onClick={() => openProduct(product)}
+        onClick={onOpen}
       >
         <span>
           {bouquet

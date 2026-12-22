@@ -1,21 +1,30 @@
 import { CatalogImage } from '../../shared/ui/CatalogImage';
 import { useLocalDataRevision } from '../../shared/local/changes';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useId, useEffect, useRef, useState } from 'react';
 import { adminCategoriesApi } from '../../entities/catalog/adminCategoriesApi';
 import {
   adminProductsApi,
   type ProductInput,
 } from '../../entities/catalog/adminProductsApi';
 import { priceFormat } from '../../entities/catalog/filterProducts';
+import {
+  bouquetOptions,
+  catalogSeasons,
+  colorOptions,
+  compositionOptions,
+  starterCategories,
+} from '../../entities/catalog/options';
 import type {
   Category,
   Product,
   ProductKind,
   ProductStatus,
 } from '../../entities/catalog/model';
+import { ProductCardView } from '../../features/catalog/ProductCard';
 import { ProductDetails } from '../../features/catalog/ProductDetails';
 import { ApiError } from '../../shared/api/http';
 import { Modal } from '../../shared/ui/Modal';
+import { EditorWizard, type DraftResult } from './EditorWizard';
 import { ProductPhotos } from './ProductPhotos';
 import { useDraftWarning } from './useDraftWarning';
 import styles from './AdminPage.module.css';
@@ -26,24 +35,10 @@ const states = {
   hidden: 'Скрыт',
 };
 const kinds = { flower: 'Цветы поштучно', bouquet: 'Букеты и композиции' };
-const seasons = ['Весна', 'Лето', 'Осень', 'Зима', 'Круглый год'];
 const bouquetTags = [
-  ...seasons,
-  'Пастельная',
-  'Белая',
-  'Розовая',
-  'Яркая',
-  'Нежный',
-  'Лаконичный',
-  'Садовый',
-];
-const occasions = [
-  'День рождения',
-  'Свидание',
-  'О любви',
-  'Свадьба',
-  'Благодарность',
-  'Без повода',
+  ...catalogSeasons,
+  ...bouquetOptions.palette,
+  ...bouquetOptions.style,
 ];
 type Loaded = { products: Product[]; categories: Category[] };
 
@@ -173,20 +168,52 @@ export function AdminProducts({ onSessionEnd }: { onSessionEnd: () => void }) {
       );
   }
 
-  async function mutate(action: () => Promise<void>) {
+  async function mutate<T>(action: () => Promise<T>, onError = reportError) {
     if (request.current || uploading) return;
     request.current = true;
     setBusy(true);
     setRequestError('');
     setNotice('');
     try {
-      await action();
+      return await action();
     } catch (error) {
-      reportError(error);
+      onError(error);
     } finally {
       request.current = false;
       setBusy(false);
     }
+  }
+
+  function createCategory(name: string, onError: (message: string) => void) {
+    return mutate(
+      async () => {
+        const saved = await adminCategoriesApi.create({ name, kind });
+        setData(
+          (current) =>
+            current && {
+              ...current,
+              categories: [
+                ...current.categories.filter(({ id }) => id !== saved.id),
+                saved,
+              ].sort((a, b) => a.name.localeCompare(b.name, 'ru')),
+            },
+        );
+        return saved;
+      },
+      (failure) => {
+        if (failure instanceof ApiError && failure.status === 401) {
+          onSessionEnd();
+          return;
+        }
+        onError(
+          failure instanceof ApiError &&
+            (failure.status === 400 || failure.status === 409) &&
+            failure.detail
+            ? failure.detail
+            : 'Не удалось создать категорию. Попробуйте ещё раз.',
+        );
+      },
+    );
   }
 
   if (loadError)
@@ -268,7 +295,7 @@ export function AdminProducts({ onSessionEnd }: { onSessionEnd: () => void }) {
         <button
           type="button"
           className="button"
-          disabled={!categories.length || busy || uploading}
+          disabled={busy || uploading}
           onClick={() =>
             changeEditor({ start: blank(kind, categories[0]?.id) })
           }
@@ -276,9 +303,6 @@ export function AdminProducts({ onSessionEnd }: { onSessionEnd: () => void }) {
           Добавить товар
         </button>
       </div>
-      {!categories.length && (
-        <p>Создайте категорию для этого раздела, чтобы добавить товар.</p>
-      )}
       {notice && <p role="status">{notice}</p>}
       {requestError && !deleting && (
         <p className={styles.error} role="alert">
@@ -290,10 +314,12 @@ export function AdminProducts({ onSessionEnd }: { onSessionEnd: () => void }) {
           key={editor.id ?? 'new'}
           start={editor.start}
           categories={categories}
+          onCreateCategory={createCategory}
           busy={busy}
           onChange={setDirty}
           onUploading={setUploading}
           onCancel={() => changeEditor()}
+          onPreview={setPreview}
           onSave={(input) =>
             void mutate(async () => {
               const saved = await (editor.id
@@ -435,20 +461,37 @@ export function AdminProducts({ onSessionEnd }: { onSessionEnd: () => void }) {
 function ProductEditor({
   start,
   categories,
+  onCreateCategory,
   busy,
   onCancel,
   onSave,
+  onPreview,
   onChange,
   onUploading,
 }: {
   start: ProductInput;
   categories: Category[];
+  onCreateCategory: (
+    name: string,
+    onError: (message: string) => void,
+  ) => Promise<Category | undefined>;
   busy: boolean;
   onCancel: () => void;
   onSave: (product: ProductInput) => void;
+  onPreview: (product: Product) => void;
   onChange: (dirty: boolean) => void;
   onUploading: (uploading: boolean) => void;
 }) {
+  const compositionListId = useId();
+  const categorySuggestionsId = useId();
+  const categorySelect = useRef<HTMLSelectElement>(null);
+  const categoryNameInput = useRef<HTMLInputElement>(null);
+  const [categoryId, setCategoryId] = useState(start.categoryId);
+  const [creatingCategory, setCreatingCategory] = useState(false);
+  const [categoryName, setCategoryName] = useState('');
+  const [categoryError, setCategoryError] = useState('');
+  const [categoryNotice, setCategoryNotice] = useState('');
+  const [colors, setColors] = useState(start.colors.join('\n'));
   const [images, setImages] = useState(start.images);
   const [tags, setTags] = useState(
     start.tags.filter((tag) => bouquetTags.includes(tag)),
@@ -470,13 +513,35 @@ function ProductEditor({
       : [],
   );
   const [uploading, setUploading] = useState(false);
-  const [error, setError] = useState('');
-  const locked = uploading || busy;
 
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (locked) return;
-    const form = new FormData(event.currentTarget);
+  useEffect(() => {
+    if (creatingCategory) categoryNameInput.current?.focus();
+  }, [creatingCategory]);
+
+  function closeCategoryForm() {
+    setCreatingCategory(false);
+    setCategoryName('');
+    setCategoryError('');
+  }
+
+  async function saveCategory() {
+    const name = categoryName.trim();
+    if (!name) {
+      setCategoryError('Введите название категории.');
+      return;
+    }
+    setCategoryError('');
+    const saved = await onCreateCategory(name, setCategoryError);
+    if (saved) {
+      setCategoryId(saved.id);
+      closeCategoryForm();
+      setCategoryNotice(`Категория «${saved.name}» создана и выбрана.`);
+      onChange(true);
+      categorySelect.current?.focus();
+    }
+  }
+
+  function createDraft(form: FormData): DraftResult<ProductInput> {
     const value = (name: string) => String(form.get(name) ?? '').trim();
     const rawStatus = value('status');
     const status: ProductStatus =
@@ -484,15 +549,14 @@ function ProductEditor({
         ? rawStatus
         : 'hidden';
 
-    if (
-      !value('name') ||
-      !value('description') ||
-      (status !== 'hidden' && !images.length)
-    ) {
-      setError(
-        'Заполните название и описание. Для публикации добавьте фотографию.',
-      );
-      return;
+    if (!value('name') || !value('description')) {
+      return { error: 'Заполните название и описание.', step: 0 };
+    }
+    if (!categories.some(({ id }) => id === value('category'))) {
+      return { error: 'Выберите или создайте категорию.', step: 0 };
+    }
+    if (status !== 'hidden' && !images.length) {
+      return { error: 'Добавьте фотографию для публикации товара.', step: 3 };
     }
     const input = {
       name: value('name'),
@@ -507,19 +571,24 @@ function ProductEditor({
           ...(start.kind === 'bouquet' ? tags : []),
         ]),
       ],
-      colors: lines(value('colors')),
+      colors: [...new Set(lines(value('colors')))],
     };
-    setError('');
     if (start.kind === 'flower') {
-      onSave({
-        ...input,
-        kind: 'flower',
-        seasons: selectedSeasons,
-        vaseLifeDays: value('vaseLife') ? Number(value('vaseLife')) : undefined,
-        careRecommendations: lines(value('care')),
-      });
-    } else {
-      onSave({
+      return {
+        value: {
+          ...input,
+          kind: 'flower',
+          seasons: selectedSeasons,
+          vaseLifeDays: value('vaseLife')
+            ? Number(value('vaseLife'))
+            : undefined,
+          careRecommendations: lines(value('care')),
+        },
+      };
+    }
+
+    return {
+      value: {
         ...input,
         kind: 'bouquet',
         occasions: selectedOccasions,
@@ -530,228 +599,409 @@ function ProductEditor({
             .join(' ');
           return part ? [measure ? `${part} · ${measure}` : part] : [];
         }),
-      });
-    }
+      },
+    };
   }
 
   return (
-    <form
-      className={styles.productForm}
-      onInput={() => onChange(true)}
-      onSubmit={submit}
-    >
-      <h2>Редактор товара</h2>
-      <fieldset className={styles.fields} disabled={locked}>
-        <legend>Основное</legend>
-        <label>
-          Название
-          <input
-            name="name"
-            required
-            maxLength={150}
-            defaultValue={start.name}
-          />
-        </label>
-        <label>
-          Описание
-          <textarea
-            name="description"
-            rows={4}
-            required
-            maxLength={4000}
-            defaultValue={start.description}
-          />
-        </label>
-        <label>
-          Категория
-          <select name="category" required defaultValue={start.categoryId}>
-            {categories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          {start.kind === 'flower' ? 'Цена за стебель, ₽' : 'Цена за букет, ₽'}
-          <input
-            name="price"
-            type="number"
-            min="0"
-            max="100000000"
-            step="0.01"
-            required
-            defaultValue={start.price}
-          />
-        </label>
-      </fieldset>
-      <fieldset className={styles.fields} disabled={locked}>
-        <legend>Характеристики</legend>
-        <label>
-          Цвета, по одному в строке
-          <textarea
-            name="colors"
-            rows={2}
-            defaultValue={start.colors.join('\n')}
-          />
-        </label>
-        <label>
-          Метки, по одной в строке
-          <textarea
-            name="tags"
-            rows={2}
-            defaultValue={start.tags
-              .filter(
-                (tag) => start.kind !== 'bouquet' || !bouquetTags.includes(tag),
-              )
-              .join('\n')}
-          />
-        </label>
-        {start.kind === 'flower' ? (
+    <EditorWizard
+      title="Редактор товара"
+      busy={busy}
+      uploading={uploading}
+      saveLabel="Сохранить товар"
+      createDraft={createDraft}
+      onDirty={() => onChange(true)}
+      onCancel={onCancel}
+      onSave={onSave}
+      preview={(draft) => {
+        const product: Product =
+          draft.kind === 'flower'
+            ? { ...draft, id: 'preview', unit: 'stem' }
+            : { ...draft, id: 'preview', unit: 'bouquet' };
+        return (
           <>
-            <ChoiceList
-              title="Сезоны"
-              choices={seasons}
-              values={selectedSeasons}
-              setValues={setSeasons}
-            />
-            <label>
-              Стойкость, дней
-              <input
-                name="vaseLife"
-                type="number"
-                min="1"
-                step="1"
-                defaultValue={start.vaseLifeDays}
+            {product.status === 'hidden' && (
+              <p>Товар сохранится как скрытый.</p>
+            )}
+            <div className={styles.productPreviewCard}>
+              <ProductCardView
+                product={product}
+                bouquet={product.kind === 'bouquet'}
+                onOpen={() => onPreview(product)}
               />
-            </label>
-            <label>
-              Уход, по одной рекомендации в строке
-              <textarea
-                name="care"
-                rows={3}
-                defaultValue={start.careRecommendations?.join('\n')}
-              />
-            </label>
+            </div>
           </>
-        ) : (
-          <>
-            <ChoiceList
-              title="Сезон, палитра и стиль"
-              choices={bouquetTags}
-              values={tags}
-              setValues={setTags}
-            />
-            <ChoiceList
-              title="Поводы"
-              choices={occasions}
-              values={selectedOccasions}
-              setValues={setOccasions}
-            />
-            <fieldset className={styles.fields}>
-              <legend>Состав</legend>
-              {composition.map((part) => (
-                <div className={styles.compositionRow} key={part.id}>
-                  {(['name', 'quantity', 'unit'] as const).map((field) => (
-                    <label key={field}>
-                      {field === 'name'
-                        ? 'Компонент'
-                        : field === 'quantity'
-                          ? 'Количество'
-                          : 'Единица'}
-                      <input
-                        value={part[field]}
-                        onChange={(event) =>
-                          setComposition(
-                            composition.map((entry) =>
-                              entry.id === part.id
-                                ? { ...entry, [field]: event.target.value }
-                                : entry,
-                            ),
-                          )
-                        }
-                      />
-                    </label>
+        );
+      }}
+      steps={[
+        {
+          title: 'Основное',
+          validate: () =>
+            creatingCategory
+              ? 'Сохраните новую категорию или отмените её создание.'
+              : undefined,
+          content: (
+            <fieldset className={styles.fields} aria-label="Основное">
+              <label>
+                Название
+                <input
+                  name="name"
+                  required
+                  maxLength={150}
+                  defaultValue={start.name}
+                />
+              </label>
+              <label>
+                Описание
+                <textarea
+                  name="description"
+                  rows={4}
+                  required
+                  maxLength={4000}
+                  defaultValue={start.description}
+                />
+              </label>
+              <label>
+                Категория
+                <select
+                  ref={categorySelect}
+                  name="category"
+                  required
+                  value={
+                    categories.some(({ id }) => id === categoryId)
+                      ? categoryId
+                      : ''
+                  }
+                  onChange={(event) => {
+                    setCategoryId(event.target.value);
+                    setCategoryNotice('');
+                  }}
+                >
+                  <option value="">Выберите категорию</option>
+                  {categories.map((category) => (
+                    <option key={category.id} value={category.id}>
+                      {category.name}
+                    </option>
                   ))}
+                </select>
+              </label>
+              {creatingCategory ? (
+                <fieldset className={styles.fields} disabled={busy}>
+                  <legend>Новая категория</legend>
+                  <label>
+                    Название категории
+                    <input
+                      ref={categoryNameInput}
+                      list={categorySuggestionsId}
+                      maxLength={100}
+                      value={categoryName}
+                      onChange={(event) => {
+                        setCategoryName(event.target.value);
+                        setCategoryError('');
+                      }}
+                      onKeyDown={(event) => {
+                        if (
+                          event.key === 'Enter' &&
+                          !event.nativeEvent.isComposing
+                        ) {
+                          event.preventDefault();
+                          void saveCategory();
+                        }
+                      }}
+                    />
+                  </label>
+                  <datalist id={categorySuggestionsId}>
+                    {starterCategories
+                      .filter(
+                        (option) =>
+                          option.kind === start.kind &&
+                          !categories.some(
+                            ({ name }) =>
+                              name.toLocaleLowerCase('ru') ===
+                              option.name.toLocaleLowerCase('ru'),
+                          ),
+                      )
+                      .map(({ id, name }) => (
+                        <option key={id} value={name} />
+                      ))}
+                  </datalist>
+                  {categoryError && (
+                    <p className={styles.error} role="alert">
+                      {categoryError}
+                    </p>
+                  )}
+                  <div className={styles.actions}>
+                    <button
+                      className="button"
+                      type="button"
+                      onClick={() => void saveCategory()}
+                    >
+                      Создать и выбрать
+                    </button>
+                    <button
+                      className="button button--outline"
+                      type="button"
+                      onClick={() => {
+                        closeCategoryForm();
+                        categorySelect.current?.focus();
+                      }}
+                    >
+                      Отменить создание категории
+                    </button>
+                  </div>
+                </fieldset>
+              ) : (
+                <div className={styles.actions}>
                   <button
-                    type="button"
                     className="button button--outline"
+                    type="button"
+                    disabled={busy}
                     onClick={() => {
-                      setComposition(
-                        composition.filter((entry) => entry.id !== part.id),
-                      );
-                      onChange(true);
+                      setCategoryNotice('');
+                      setCreatingCategory(true);
                     }}
                   >
-                    Убрать
+                    Новая категория
                   </button>
                 </div>
-              ))}
-              <button
-                type="button"
-                className="button button--outline"
-                onClick={() => {
-                  setComposition([
-                    ...composition,
-                    {
-                      id: crypto.randomUUID(),
-                      name: '',
-                      quantity: '',
-                      unit: '',
-                    },
-                  ]);
-                  onChange(true);
-                }}
-              >
-                Добавить компонент
-              </button>
+              )}
+              {categoryNotice && <p role="status">{categoryNotice}</p>}
+              <label>
+                {start.kind === 'flower'
+                  ? 'Цена за стебель, ₽'
+                  : 'Цена за букет, ₽'}
+                <input
+                  name="price"
+                  type="number"
+                  min="0"
+                  max="100000000"
+                  step="0.01"
+                  required
+                  defaultValue={start.price}
+                />
+              </label>
             </fieldset>
-          </>
-        )}
-      </fieldset>
-      <ProductPhotos
-        images={images}
-        onChange={(value) => {
-          setImages(value);
-          onChange(true);
-        }}
-        onUploading={(value) => {
-          setUploading(value);
-          onUploading(value);
-        }}
-      />
-      <fieldset className={styles.fields} disabled={locked}>
-        <legend>Публикация</legend>
-        <label>
-          Статус
-          <select name="status" defaultValue={start.status}>
-            {Object.entries(states).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
-      </fieldset>
-      {error && (
-        <p className={styles.error} role="alert">
-          {error}
-        </p>
-      )}
-      <div className={styles.actions}>
-        <button type="submit" className="button" disabled={locked}>
-          {busy ? 'Сохраняем…' : 'Сохранить товар'}
-        </button>
-        <button
-          type="button"
-          className="button button--outline"
-          disabled={locked}
-          onClick={onCancel}
-        >
-          Отмена
-        </button>
-      </div>
-    </form>
+          ),
+        },
+        {
+          title: 'Характеристики',
+          content: (
+            <fieldset className={styles.fields} aria-label="Характеристики">
+              <label>
+                Добавить цвет из списка
+                <select
+                  value=""
+                  onChange={(event) => {
+                    const color = event.target.value;
+                    if (color && !lines(colors).includes(color)) {
+                      setColors([...lines(colors), color].join('\n'));
+                      onChange(true);
+                    }
+                  }}
+                >
+                  <option value="">Выберите цвет</option>
+                  {colorOptions.map((color) => (
+                    <option
+                      key={color}
+                      value={color}
+                      disabled={lines(colors).includes(color)}
+                    >
+                      {color}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Цвета, по одному в строке
+                <textarea
+                  name="colors"
+                  rows={2}
+                  value={colors}
+                  onChange={(event) => setColors(event.target.value)}
+                />
+              </label>
+              <label>
+                Метки, по одной в строке
+                <textarea
+                  name="tags"
+                  rows={2}
+                  defaultValue={start.tags
+                    .filter(
+                      (tag) =>
+                        start.kind !== 'bouquet' || !bouquetTags.includes(tag),
+                    )
+                    .join('\n')}
+                />
+              </label>
+              {start.kind === 'flower' ? (
+                <ChoiceList
+                  title="Сезоны"
+                  choices={catalogSeasons}
+                  values={selectedSeasons}
+                  setValues={setSeasons}
+                />
+              ) : (
+                <ChoiceList
+                  title="Сезон, палитра и стиль"
+                  choices={bouquetTags}
+                  values={tags}
+                  setValues={setTags}
+                />
+              )}
+            </fieldset>
+          ),
+        },
+        {
+          title: start.kind === 'flower' ? 'Уход' : 'Состав и поводы',
+          content: (
+            <fieldset
+              className={styles.fields}
+              aria-label={start.kind === 'flower' ? 'Уход' : 'Состав и поводы'}
+            >
+              {start.kind === 'flower' ? (
+                <>
+                  <label>
+                    Стойкость, дней
+                    <input
+                      name="vaseLife"
+                      type="number"
+                      min="1"
+                      step="1"
+                      defaultValue={start.vaseLifeDays}
+                    />
+                  </label>
+                  <label>
+                    Уход, по одной рекомендации в строке
+                    <textarea
+                      name="care"
+                      rows={3}
+                      defaultValue={start.careRecommendations?.join('\n')}
+                    />
+                  </label>
+                </>
+              ) : (
+                <>
+                  <ChoiceList
+                    title="Поводы"
+                    choices={bouquetOptions.occasion}
+                    values={selectedOccasions}
+                    setValues={setOccasions}
+                  />
+                  <fieldset className={styles.fields}>
+                    <legend>Состав</legend>
+                    <datalist id={compositionListId}>
+                      {compositionOptions.map((name) => (
+                        <option key={name} value={name} />
+                      ))}
+                    </datalist>
+                    {composition.map((part) => (
+                      <div className={styles.compositionRow} key={part.id}>
+                        {(['name', 'quantity', 'unit'] as const).map(
+                          (field) => (
+                            <label key={field}>
+                              {field === 'name'
+                                ? 'Компонент'
+                                : field === 'quantity'
+                                  ? 'Количество'
+                                  : 'Единица'}
+                              <input
+                                list={
+                                  field === 'name'
+                                    ? compositionListId
+                                    : undefined
+                                }
+                                value={part[field]}
+                                onChange={(event) =>
+                                  setComposition(
+                                    composition.map((entry) =>
+                                      entry.id === part.id
+                                        ? {
+                                            ...entry,
+                                            [field]: event.target.value,
+                                          }
+                                        : entry,
+                                    ),
+                                  )
+                                }
+                              />
+                            </label>
+                          ),
+                        )}
+                        <button
+                          type="button"
+                          className="button button--outline"
+                          onClick={() => {
+                            setComposition(
+                              composition.filter(
+                                (entry) => entry.id !== part.id,
+                              ),
+                            );
+                            onChange(true);
+                          }}
+                        >
+                          Убрать
+                        </button>
+                      </div>
+                    ))}
+                    <button
+                      type="button"
+                      className="button button--outline"
+                      onClick={() => {
+                        setComposition([
+                          ...composition,
+                          {
+                            id: crypto.randomUUID(),
+                            name: '',
+                            quantity: '',
+                            unit: '',
+                          },
+                        ]);
+                        onChange(true);
+                      }}
+                    >
+                      Добавить компонент
+                    </button>
+                  </fieldset>
+                </>
+              )}
+            </fieldset>
+          ),
+        },
+        {
+          title: 'Фотографии',
+          content: (
+            <ProductPhotos
+              images={images}
+              onChange={(value) => {
+                setImages(value);
+                onChange(true);
+              }}
+              onUploading={(value) => {
+                setUploading(value);
+                onUploading(value);
+              }}
+            />
+          ),
+        },
+        {
+          title: 'Публикация',
+          content: (
+            <fieldset className={styles.fields} aria-label="Публикация">
+              <label>
+                Статус
+                <select name="status" defaultValue={start.status}>
+                  {Object.entries(states).map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </fieldset>
+          ),
+        },
+      ]}
+    />
   );
 }
 
