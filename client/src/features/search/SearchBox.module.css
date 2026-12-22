@@ -1,0 +1,305 @@
+.searchBox {
+  min-width: 0;
+}
+
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(8rem, 17%, 13.75rem);
+  align-items: start;
+  gap: var(--space-4);
+}
+
+.field {
+  position: relative;
+  min-width: 0;
+}
+
+.form input {
+  width: 100%;
+  min-width: 0;
+  min-height: 3.75rem;
+  padding: 0.75rem clamp(0.75rem, 2vw, 1.65rem);
+  padding-right: 3rem;
+  border: 1px solid var(--color-brand);
+  border-radius: var(--radius-control);
+  background: var(--color-background);
+  color: var(--color-brand);
+  font: inherit;
+}
+
+.form input::placeholder {
+  color: var(--color-muted);
+}
+
+.form > button,
+.row,
+.recentQuery {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.clearInput {
+  position: absolute;
+  top: 50%;
+  right: 0.3rem;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  translate: 0 -50%;
+}
+
+.clearInput:hover {
+  background: var(--color-neutral);
+}
+
+.hint {
+  margin-top: var(--space-3);
+  color: var(--color-muted);
+  font-size: 0.75rem;
+}
+
+.announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.panels {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-5);
+  margin-top: var(--space-5);
+}
+
+.panel {
+  display: grid;
+  gap: var(--space-3);
+  padding: clamp(1rem, 2vw, 1.75rem);
+  background: var(--color-neutral);
+}
+
+.panel:only-child {
+  grid-column: 1 / -1;
+}
+
+.label {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.rows {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.row,
+.historyRow {
+  min-width: 0;
+  min-height: 3rem;
+  border: 1px solid var(--color-brand);
+  border-radius: var(--radius-control);
+}
+
+.row,
+.recentQuery,
+.remove,
+.textButton {
+  background: transparent;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.row {
+  display: block;
+  padding: 0.7rem 0.85rem;
+  cursor: pointer;
+}
+
+.row:hover,
+.row[aria-selected='true'],
+.historyRow button:hover {
+  background: var(--color-sage);
+}
+
+.historyRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.75rem;
+}
+
+.historyRow button,
+.textButton {
+  border: 0;
+}
+
+.recentQuery {
+  padding: 0.65rem 0.85rem;
+}
+
+.remove {
+  padding: 0;
+  font-size: 1.125rem;
+}
+
+.textButton {
+  justify-self: start;
+  min-height: 2rem;
+  padding: 0;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.clear {
+  color: var(--color-accent-dark);
+}
+
+@media (max-width: 45rem) {
+  .form,
+  .panels {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .form input {
+    min-height: 3.125rem;
+  }
+}
+
+.compact .form {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: var(--space-2);
+}
+
+.compact .form input {
+  min-height: 3rem;
+  padding-left: 0.8rem;
+  font-size: 1rem;
+}
+
+.compact .form input:placeholder-shown {
+  padding-right: 0.8rem;
+}
+
+.compact .form > button {
+  justify-content: center;
+  padding-inline: var(--space-3);
+}
+
+.compact .form > button span {
+  display: none;
+}
+
+.compact .panels,
+.compact .panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.compact .panels {
+  margin-top: var(--space-4);
+}
+
+.compact .panel {
+  padding: 0;
+  background: transparent;
+}
+
+.compact .rows {
+  gap: var(--space-1);
+}
+
+.compact .row,
+.compact .historyRow {
+  min-height: 2.75rem;
+  border-color: var(--color-border);
+}
+
+.compact .row {
+  padding: 0.65rem 0.75rem;
+}
+
+.feedback {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.compact .row,
+.featuredCard {
+  background: var(--color-background);
+}
+
+.featuredGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.featuredCard {
+  min-width: 0;
+  padding: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  text-align: left;
+}
+
+.featuredCard:hover {
+  border-color: var(--color-brand);
+}
+
+.productPreview {
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.productPreview img {
+  flex: 0 0 auto;
+  width: 3rem;
+  aspect-ratio: 1;
+  border-radius: var(--radius-control);
+  object-fit: cover;
+}
+
+.featuredCard .productPreview {
+  display: grid;
+  align-content: start;
+  height: 100%;
+}
+
+.featuredCard .productPreview img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+}
+
+.previewName,
+.previewPrice {
+  display: block;
+}
+
+.previewName {
+  font-weight: 500;
+}
+
+.previewPrice {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+}
+
+@media (max-width: 40rem) {
+  .featuredGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

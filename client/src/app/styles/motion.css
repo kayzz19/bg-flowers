@@ -1,0 +1,189 @@
+:root {
+  --motion-fast: 150ms;
+  --motion-normal: 240ms;
+  --motion-slow: 460ms;
+  --motion-reveal: 600ms;
+  --motion-stagger: 65ms;
+  --motion-distance: 1.375rem;
+  --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (max-width: 45rem) {
+  :root {
+    --motion-distance: 0.75rem;
+    --motion-stagger: 50ms;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button,
+  a,
+  button,
+  input,
+  select,
+  summary {
+    transition:
+      background-color var(--motion-fast) var(--motion-ease),
+      border-color var(--motion-fast) var(--motion-ease),
+      color var(--motion-fast) var(--motion-ease),
+      scale var(--motion-fast) var(--motion-ease);
+  }
+
+  .button:active {
+    scale: 0.98;
+  }
+
+  [data-motion-page] {
+    animation: motion-page-in var(--motion-normal) var(--motion-ease-out);
+  }
+
+  [data-motion-hero] {
+    animation: motion-hero-in var(--motion-reveal) var(--motion-ease-out) both;
+    animation-delay: calc(var(--motion-index, 0) * var(--motion-stagger));
+  }
+
+  [data-motion-hero='image'] {
+    animation-name: motion-hero-image;
+  }
+
+  [data-motion-visible] {
+    animation: motion-reveal var(--motion-reveal) var(--motion-ease-out) both;
+    animation-delay: calc(var(--motion-index, 0) * var(--motion-stagger));
+  }
+
+  [data-reveal='image'][data-motion-visible] {
+    animation-name: motion-image-reveal;
+  }
+
+  [data-motion-state] {
+    animation: motion-page-in var(--motion-normal) var(--motion-ease-out);
+  }
+
+  [data-motion-index='1'],
+  [data-motion-stagger] > :nth-child(4n + 2) {
+    --motion-index: 1;
+  }
+
+  [data-motion-index='2'],
+  [data-motion-stagger] > :nth-child(4n + 3) {
+    --motion-index: 2;
+  }
+
+  [data-motion-index='3'],
+  [data-motion-stagger] > :nth-child(4n) {
+    --motion-index: 3;
+  }
+
+  [data-motion-visible]:focus-within,
+  [data-motion-hero]:focus-within {
+    animation: none;
+  }
+
+  dialog[data-motion-dialog][open] {
+    animation: motion-dialog-in var(--motion-normal) var(--motion-ease-out) both;
+  }
+
+  dialog[data-motion-dialog][open]::backdrop {
+    animation: motion-backdrop var(--motion-normal) var(--motion-ease-out) both;
+  }
+
+  dialog[data-motion-dialog][open][data-closing] {
+    animation: motion-dialog-out var(--motion-fast) var(--motion-ease) both;
+  }
+
+  dialog[data-motion-dialog][open][data-closing]::backdrop {
+    animation: motion-backdrop var(--motion-fast) var(--motion-ease) reverse
+      both;
+  }
+}
+
+@keyframes motion-hero-in {
+  from {
+    opacity: 0.84;
+    translate: 0 var(--motion-distance);
+  }
+  to {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+@keyframes motion-hero-image {
+  from {
+    opacity: 0.92;
+    clip-path: inset(0 0 4% 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0);
+  }
+}
+
+@keyframes motion-reveal {
+  from {
+    opacity: 0;
+    translate: 0 var(--motion-distance);
+  }
+  to {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+@keyframes motion-image-reveal {
+  from {
+    opacity: 0.65;
+    clip-path: inset(4% 0 4% 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0);
+  }
+}
+
+@keyframes motion-page-in {
+  from {
+    opacity: 0.88;
+    translate: 0 0.3rem;
+  }
+  to {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+@keyframes motion-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes motion-dialog-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@keyframes motion-backdrop {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+[data-product-grid] {
+  position: relative;
+}

@@ -1,3 +1,5 @@
+import { localCatalogApi } from '../../data/localCatalog';
+import { isLocalMode, publicApiUrl } from '../../shared/config/dataMode';
 import { createHttpClient } from '../../shared/api/http';
 import type { Category, Product, ProductQuery, Promotion } from './model';
 import { isCategory, isProduct, isPromotion, listOf } from './validation';
@@ -6,7 +8,10 @@ export interface CatalogApi {
   listProducts(query?: ProductQuery, signal?: AbortSignal): Promise<Product[]>;
   getProduct(id: string, signal?: AbortSignal): Promise<Product>;
   listCategories(signal?: AbortSignal): Promise<Category[]>;
-  listPromotions(signal?: AbortSignal): Promise<Promotion[]>;
+  listPromotions(
+    signal?: AbortSignal,
+    onServerTime?: (serverTime: number) => void,
+  ): Promise<Promotion[]>;
 }
 
 function encodeQuery(query: ProductQuery) {
@@ -31,9 +36,15 @@ export function createCatalogApi(baseUrl?: string): CatalogApi {
       http.get(`/products/${encodeURIComponent(id)}`, isProduct, signal),
     listCategories: (signal) =>
       http.get('/categories', listOf(isCategory), signal),
-    listPromotions: (signal) =>
-      http.get('/promotions', listOf(isPromotion), signal),
+    listPromotions: (signal, onServerTime) =>
+      http.get('/promotions', listOf(isPromotion), signal, (headers) => {
+        const time = headers.get('X-Flowers-Server-Time');
+        if (time && Number.isSafeInteger(Number(time)))
+          onServerTime?.(Number(time));
+      }),
   };
 }
 
-export const catalogApi = createCatalogApi(import.meta.env.VITE_API_URL);
+export const catalogApi = isLocalMode
+  ? localCatalogApi
+  : createCatalogApi(publicApiUrl);

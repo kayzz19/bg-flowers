@@ -1,65 +1,64 @@
 import { Link } from 'react-router';
 import { routes } from '../../shared/config/routes';
+import { storeOpeningHours } from '../../shared/config/stores';
+import { StoreContacts } from '../../shared/ui/StoreContacts';
+import { DemoFeedbackForm } from './DemoFeedbackForm';
 import styles from './InformationPage.module.css';
 
-const sections = {
-  bouquets: {
-    title: 'Букеты и композиции',
-    text: 'Витрина готовых букетов готовится к открытию.',
-  },
-  about: {
-    title: 'Ваш цветочный по соседству.',
-    text: 'БОГОРОДСКИЕ ЦВЕТЫ — цветочный магазин. Адрес, телефон и часы работы уточняются.',
-  },
-  search: {
-    title: 'Поиск',
-    text: 'Поиск по цветам и букетам появится вместе с каталогом.',
-  },
-  favorites: {
-    title: 'Избранное',
-    text: 'Сохранять любимые цветы и букеты можно будет после открытия каталога.',
-  },
-  deliveryPayment: {
-    title: 'Доставка и оплата',
-    text: 'Условия доставки и способы оплаты уточняются.',
-  },
-  reviews: { title: 'Отзывы', text: 'Раздел отзывов готовится к открытию.' },
-  faq: {
-    title: 'Частые вопросы',
-    text: 'Ответы на частые вопросы готовятся к публикации.',
-  },
-  contact: {
-    title: 'Обратная связь',
-    text: 'Телефон, адрес и часы работы магазина уточняются.',
-  },
+const titles = {
+  deliveryPayment: 'Доставка и оплата',
+  reviews: 'Отзывы',
+  faq: 'Частые вопросы',
+  contact: 'Обратная связь',
 };
 
-export function InformationPage({
-  section,
-}: {
-  section: keyof typeof sections;
-}) {
-  const { title, text } = sections[section];
-
+export function InformationPage({ section }: { section: keyof typeof titles }) {
   return (
     <section className={`container ${styles.page}`}>
-      <h1>{title}</h1>
-      <p>{text}</p>
-      {section === 'about' && (
-        <ul className={styles.links}>
-          <li>
-            <Link to={routes.deliveryPayment}>Доставка и оплата</Link>
-          </li>
-          <li>
-            <Link to={routes.reviews}>Отзывы</Link>
-          </li>
-          <li>
-            <Link to={routes.faq}>Частые вопросы</Link>
-          </li>
-          <li>
-            <Link to={routes.contact}>Обратная связь</Link>
-          </li>
-        </ul>
+      <h1 data-motion-hero>{titles[section]}</h1>
+      {section === 'contact' && (
+        <>
+          <h2>Адреса и часы работы</h2>
+          <StoreContacts showMaps />
+          <DemoFeedbackForm kind="question" />
+        </>
+      )}
+      {section === 'deliveryPayment' && (
+        <>
+          <p>
+            Уточните возможность доставки, её стоимость и доступные способы
+            оплаты по телефону выбранного магазина.
+          </p>
+          <StoreContacts />
+        </>
+      )}
+      {section === 'reviews' && (
+        <>
+          <p>Опубликованных отзывов пока нет.</p>
+          <DemoFeedbackForm kind="review" />
+        </>
+      )}
+      {section === 'faq' && (
+        <div className={styles.questions}>
+          <details>
+            <summary>Где находятся магазины?</summary>
+            <StoreContacts compact />
+          </details>
+          <details>
+            <summary>Когда работают магазины?</summary>
+            <p>
+              Оба магазина работают{' '}
+              {storeOpeningHours.toLocaleLowerCase('ru-RU')}.
+            </p>
+          </details>
+          <details>
+            <summary>Как уточнить наличие цветов или букетов?</summary>
+            <p>
+              Позвоните флористу в{' '}
+              <Link to={routes.contact}>выбранный магазин</Link>.
+            </p>
+          </details>
+        </div>
       )}
     </section>
   );

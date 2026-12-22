@@ -1,0 +1,114 @@
+.carousel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 592 / 508;
+  border-radius: var(--radius-control);
+  background: var(--color-brand-dark);
+}
+
+.photo {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 50%;
+  width: 65%;
+  height: 100%;
+  object-fit: cover;
+  clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%);
+  filter: brightness(0.7);
+  transition:
+    transform 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 480ms ease;
+}
+
+.photo[data-active='true'] {
+  filter: brightness(1);
+}
+
+.control {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(29 62 46 / 85%);
+  color: var(--color-inverse);
+}
+
+.control:hover,
+.control:focus-visible {
+  background: var(--color-brand-dark);
+}
+
+.control:focus-visible {
+  outline-color: var(--color-inverse);
+}
+
+.previous,
+.next {
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.previous {
+  left: var(--space-2);
+}
+
+.next {
+  right: var(--space-2);
+}
+
+.autoplay {
+  right: var(--space-2);
+  bottom: var(--space-2);
+}
+
+.chevron {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  transform: translateX(-2px) rotate(45deg);
+}
+
+.previous .chevron {
+  transform: translateX(2px) rotate(-135deg);
+}
+
+.pause {
+  width: 0.625rem;
+  height: 0.75rem;
+  border-inline: 2px solid currentColor;
+}
+
+.play {
+  margin-left: 2px;
+  border-block: 0.375rem solid transparent;
+  border-left: 0.625rem solid currentColor;
+}
+
+@media (width > 62rem) {
+  .carousel {
+    aspect-ratio: 624 / 508;
+  }
+}
+
+@media (max-width: 45rem) {
+  .carousel {
+    aspect-ratio: 342 / 322;
+  }
+
+  .photo {
+    width: 76%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo {
+    transition: none;
+  }
+}

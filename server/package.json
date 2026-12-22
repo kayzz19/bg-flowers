@@ -1,0 +1,40 @@
+{
+  "name": "bogorodskie-flowers-server",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": "^20.19.0 || ^22.13.0 || >=24"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/server/src/main.js",
+    "db:migrate": "node dist/server/src/cli.js migrate",
+    "admin:create": "node dist/server/src/cli.js create-admin",
+    "test": "npm run build && node --test test/*.test.cjs",
+    "media:gc": "node dist/server/src/cli.js media-gc",
+    "lint": "eslint src --max-warnings 0",
+    "format:check": "prettier --check src test tsconfig.json package.json eslint.config.mjs"
+  },
+  "dependencies": {
+    "@nestjs/common": "^11.2.14",
+    "@nestjs/core": "^11.2.14",
+    "@nestjs/platform-express": "^11.2.14",
+    "dotenv": "^18.0.10",
+    "pg": "^8.23.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "sharp": "^0.35.6",
+    "typeorm": "^0.3.31"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/express": "^5.0.6",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^24.19.5",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "typescript": "~5.9",
+    "typescript-eslint": "^8.61.1"
+  }
+}
